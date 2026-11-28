@@ -863,6 +863,9 @@ canvas[data-interactive-line]:focus-visible { outline:2px solid var(--p-accent,#
                     </div>
                 </div>
             </div>
+
+            <!-- Matlamat, cabaran, quest dan lencana (js/savings-play.js) -->
+            <div id="savings-play" class="px-6 pb-6"></div>
         </div>
 
 
@@ -2158,6 +2161,8 @@ canvas[data-interactive-line]:focus-visible { outline:2px solid var(--p-accent,#
         // --- DATA MANAGEMENT (BACKUP & RESTORE) ---
         function exportData() {
             const dataToExport = { transactions: transactions, plan: appPlan, theme: currentTheme };
+            const savingsPlay = localStorage.getItem('poket_savings_play_v1');
+            if (savingsPlay) dataToExport.savingsPlay = JSON.parse(savingsPlay);
             const dataStr = JSON.stringify(dataToExport);
             const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
 
@@ -2191,6 +2196,11 @@ canvas[data-interactive-line]:focus-visible { outline:2px solid var(--p-accent,#
                             localStorage.setItem('poket_tx', JSON.stringify(transactions));
                             localStorage.setItem('poket_plan', JSON.stringify(appPlan));
                             localStorage.setItem('poket_theme', currentTheme);
+                            // Backup lama tiada savingsPlay: biarkan data cabaran sedia ada. Data rosak tidak dipulihkan.
+                            if (importedData.savingsPlay) {
+                                try { localStorage.setItem('poket_savings_play_v1', JSON.stringify(PoketGoals.validate(importedData.savingsPlay))); }
+                                catch (err) { alert('Data cabaran simpanan dalam backup tidak sah; dilangkau. Transaksi tetap dipulihkan.'); }
+                            }
 
                             alert("Data berjaya dikembalikan (Restore)!");
                             window.location.reload();
@@ -5893,6 +5903,7 @@ canvas[data-interactive-line]:focus-visible { outline:2px solid var(--p-accent,#
 
             recordSavingsSnapshot(total);
             renderSavingsTrend();
+            if (typeof renderSavingsPlay === 'function') renderSavingsPlay();
         }
 
         // ==========================================================
@@ -6555,5 +6566,18 @@ function syncCompactThemeSwitch() {
 syncCompactThemeSwitch();
 new MutationObserver(syncCompactThemeSwitch).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 </script>
+<script>
+// Versi ini tiada phase1-core.js: sediakan fungsi minimum yang diperlukan oleh savings-play.js.
+window.PoketCore = window.PoketCore || {
+    malaysiaDate: () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()),
+    write: (storage, changes) => { for (const [k, v] of Object.entries(changes)) storage.setItem(k, v); }
+};
+window.currentCategories = window.currentCategories || (() => ({ expense: customExpenseCategories, income: customIncomeCategories }));
+if (!crypto.randomUUID) crypto.randomUUID = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
+</script>
+<link rel="stylesheet" href="css/savings-play.css?v=savings-play-1">
+<script src="js/savings-goals.js?v=savings-play-1"></script>
+<script src="js/savings-play.js?v=savings-play-1"></script>
+<script>if (document.getElementById('tab-savings').classList.contains('active')) renderSavingsPlay();</script>
 </body>
 </html>
