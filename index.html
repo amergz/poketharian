@@ -150,6 +150,7 @@
         #balance-hero { background:radial-gradient(ellipse at 95% 5%,#9187ff70,transparent 55%),linear-gradient(135deg,#252775,#4f46e5 65%,#6455df); border-radius:0 0 36px 36px; padding-top:30px; }
         .dark #balance-hero { background:radial-gradient(ellipse at 95% 5%,#6366f150,transparent 60%),linear-gradient(135deg,#18214c,#35347d); }
         #home-date { font-size:1.25rem; letter-spacing:-.04em; }
+        #balance-swiper::-webkit-scrollbar { display:none; }
         #home-today-balance { font-variant-numeric:tabular-nums; font-size:clamp(2rem,10vw,3.25rem); overflow-wrap:anywhere; }
         #balance-hero h2 { margin-bottom:20px; letter-spacing:-.045em; }
         #balance-hero > .text-center { padding-top:8px; }
@@ -507,12 +508,34 @@ canvas[data-interactive-line]:focus-visible { outline:2px solid var(--p-accent,#
                     </div>
                 </div>
 
-                <div class="text-center relative z-10">
-                    <p class="text-sm text-indigo-100 font-medium mb-1">Baki Belanja Hari Ini</p>
-                    <h2 class="text-5xl font-bold tracking-tight mb-6 flex justify-center items-start">
-                        <span class="text-2xl mt-1 mr-1 text-indigo-200 font-medium">RM</span>
-                        <span id="home-today-balance" class="text-white">0.00</span>
-                    </h2>
+                <!-- Kad swipe baki: Hari Ini / Keseluruhan / Ikut Kategori -->
+                <div class="relative z-10 mb-6">
+                    <div id="balance-swiper" class="flex overflow-x-auto snap-x snap-mandatory" style="scrollbar-width:none" aria-roledescription="carousel">
+                        <div class="w-full flex-shrink-0 snap-center text-center px-1" aria-label="Baki Belanja Hari Ini">
+                            <p class="text-sm text-indigo-100 font-medium mb-1">Baki Belanja Hari Ini</p>
+                            <h2 class="text-5xl font-bold tracking-tight flex justify-center items-start">
+                                <span class="text-2xl mt-1 mr-1 text-indigo-200 font-medium">RM</span>
+                                <span id="home-today-balance" class="text-white">0.00</span>
+                            </h2>
+                        </div>
+                        <div class="w-full flex-shrink-0 snap-center text-center px-1" aria-label="Baki Boleh Guna Keseluruhan">
+                            <p class="text-sm text-indigo-100 font-medium mb-1">Baki Boleh Guna Keseluruhan</p>
+                            <h2 class="text-4xl font-bold tracking-tight flex justify-center items-start">
+                                <span class="text-xl mt-1 mr-1 text-indigo-200 font-medium">RM</span>
+                                <span id="home-total-remaining" class="text-white">0.00</span>
+                            </h2>
+                            <p class="text-[10px] text-indigo-200 mt-1">Dana RM <span id="home-total-fund">0.00</span> • Dibelanja RM <span id="home-total-spent">0.00</span></p>
+                        </div>
+                        <div class="w-full flex-shrink-0 snap-center px-1" aria-label="Baki Ikut Kategori">
+                            <p class="text-sm text-indigo-100 font-medium mb-2 text-center">Baki Ikut Kategori</p>
+                            <div id="home-cat-remaining" class="space-y-1 max-h-24 overflow-y-auto text-xs"></div>
+                        </div>
+                    </div>
+                    <div id="balance-swiper-dots" class="flex justify-center gap-1.5 mt-3">
+                        <button type="button" aria-label="Slaid 1" class="h-1.5 rounded-full bg-white w-4 transition-all"></button>
+                        <button type="button" aria-label="Slaid 2" class="h-1.5 rounded-full bg-white/40 w-1.5 transition-all"></button>
+                        <button type="button" aria-label="Slaid 3" class="h-1.5 rounded-full bg-white/40 w-1.5 transition-all"></button>
+                    </div>
                 </div>
 
                 <div id="payday-notification" class="hidden bg-amber-400/20 border border-amber-300/40 backdrop-blur-md rounded-2xl p-4 mb-4 relative z-10">
@@ -5288,6 +5311,40 @@ canvas[data-interactive-line]:focus-visible { outline:2px solid var(--p-accent,#
             return { surplus, totalFunds, currentSpent, remaining: totalFunds - currentSpent, limit, spentToday, balance, daysRem, cycleStart, cycleEnd, anchorDay };
         }
 
+        // Kad swipe homepage: slaid 2 = baki keseluruhan kitaran, slaid 3 = baki ikut kategori (cadangan bajet - belanja bulan ini)
+        function renderBalanceSwiper(f) {
+            const fmt = v => (v < 0 ? '-' : '') + Math.abs(v).toFixed(2);
+            const remEl = document.getElementById('home-total-remaining');
+            remEl.innerText = fmt(f.remaining);
+            remEl.className = f.remaining < 0 ? 'text-rose-300' : 'text-white';
+            document.getElementById('home-total-fund').innerText = f.totalFunds.toFixed(2);
+            document.getElementById('home-total-spent').innerText = f.currentSpent.toFixed(2);
+
+            const { catAverages } = getForecastCategoryAverages();
+            const now = new Date();
+            const spent = getMonthExpenseByCategory(now.getFullYear(), now.getMonth()).catTotals;
+            const rows = Object.entries(catAverages).sort((a, b) => b[1] - a[1]);
+            document.getElementById('home-cat-remaining').innerHTML = rows.length === 0
+                ? '<p class="text-center text-[10px] text-indigo-200 py-2">Belum ada data bulan lepas untuk bajet kategori.</p>'
+                : rows.map(([cat, avg]) => {
+                    const left = avg - (spent[cat] || 0);
+                    return `<div class="flex justify-between bg-white/10 rounded-lg px-3 py-1.5"><span class="truncate">${escapeHtml(cat)}</span><span class="font-bold ${left < 0 ? 'text-rose-300' : ''}">RM ${fmt(left)}</span></div>`;
+                }).join('');
+        }
+
+        (function initBalanceSwiper() {
+            const track = document.getElementById('balance-swiper');
+            const dots = [...document.querySelectorAll('#balance-swiper-dots button')];
+            dots.forEach((d, i) => d.onclick = () => track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' }));
+            track.addEventListener('scroll', () => {
+                const idx = Math.round(track.scrollLeft / track.clientWidth);
+                dots.forEach((d, i) => {
+                    d.classList.toggle('bg-white', i === idx); d.classList.toggle('w-4', i === idx);
+                    d.classList.toggle('bg-white/40', i !== idx); d.classList.toggle('w-1.5', i !== idx);
+                });
+            }, { passive: true });
+        })();
+
         function refreshData() {
             const f = calculateFinance();
             const billModalEl = document.getElementById('bill-reminder-modal');
@@ -5314,6 +5371,7 @@ canvas[data-interactive-line]:focus-visible { outline:2px solid var(--p-accent,#
             document.getElementById('plan-spent').innerText = f.currentSpent.toFixed(2);
             document.getElementById('plan-remaining').innerText = f.remaining.toFixed(2);
             document.getElementById('plan-surplus-amt').innerText = f.surplus.toFixed(2);
+            renderBalanceSwiper(f);
 
             renderCalendar();
             renderWeeklyTrend();
