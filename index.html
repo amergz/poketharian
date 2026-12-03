@@ -151,6 +151,7 @@
         .dark #balance-hero { background:radial-gradient(ellipse at 95% 5%,#6366f150,transparent 60%),linear-gradient(135deg,#18214c,#35347d); }
         #home-date { font-size:1.25rem; letter-spacing:-.04em; }
         #balance-swiper::-webkit-scrollbar { display:none; }
+        .balance-card { height:11rem; display:flex; flex-direction:column; justify-content:space-between; padding:1.25rem 1.4rem; border-radius:1.5rem; background:linear-gradient(135deg,rgba(15,23,42,.55),rgba(49,46,129,.45)); border:1px solid rgba(255,255,255,.12); box-shadow:0 18px 40px -12px rgba(0,0,0,.45); }
         #home-today-balance { font-variant-numeric:tabular-nums; font-size:clamp(2rem,10vw,3.25rem); overflow-wrap:anywhere; }
         #balance-hero h2 { margin-bottom:20px; letter-spacing:-.045em; }
         #balance-hero > .text-center { padding-top:8px; }
@@ -510,26 +511,38 @@ canvas[data-interactive-line]:focus-visible { outline:2px solid var(--p-accent,#
 
                 <!-- Kad swipe baki: Hari Ini / Keseluruhan / Ikut Kategori -->
                 <div class="relative z-10 mb-6">
-                    <div id="balance-swiper" class="flex overflow-x-auto snap-x snap-mandatory" style="scrollbar-width:none" aria-roledescription="carousel">
-                        <div class="w-full flex-shrink-0 snap-center text-center px-1" aria-label="Baki Belanja Hari Ini">
-                            <p class="text-sm text-indigo-100 font-medium mb-1">Baki Belanja Hari Ini</p>
-                            <h2 class="text-5xl font-bold tracking-tight flex justify-center items-start">
-                                <span class="text-2xl mt-1 mr-1 text-indigo-200 font-medium">RM</span>
-                                <span id="home-today-balance" class="text-white">0.00</span>
-                            </h2>
+                    <!-- Kad "bertindan" di belakang untuk kesan stack -->
+                    <div class="relative">
+                    <div class="absolute top-3 bottom-3 left-4 -right-1 rounded-3xl bg-white/10 border border-white/10" aria-hidden="true"></div>
+                    <div class="absolute top-1.5 bottom-1.5 left-2 right-1 rounded-3xl bg-white/15 border border-white/10" aria-hidden="true"></div>
+                    <div id="balance-swiper" class="relative flex overflow-x-auto snap-x snap-mandatory" style="scrollbar-width:none" aria-roledescription="carousel">
+                        <div class="w-full flex-shrink-0 snap-center pr-3" aria-label="Baki Belanja Hari Ini">
+                            <div class="balance-card">
+                                <p class="text-sm text-indigo-100 font-medium flex items-center gap-2"><i class="fas fa-wallet text-indigo-300"></i>Baki Belanja Hari Ini</p>
+                                <h2 class="font-bold tracking-tight flex items-baseline">
+                                    <span class="text-xl mr-1.5 text-indigo-200 font-semibold">RM</span>
+                                    <span id="home-today-balance" class="text-white">0.00</span>
+                                </h2>
+                                <p class="text-[11px] text-indigo-200 text-right">Swipe kad <i class="fas fa-arrow-right ml-1"></i></p>
+                            </div>
                         </div>
-                        <div class="w-full flex-shrink-0 snap-center text-center px-1" aria-label="Baki Boleh Guna Keseluruhan">
-                            <p class="text-sm text-indigo-100 font-medium mb-1">Baki Boleh Guna Keseluruhan</p>
-                            <h2 class="text-4xl font-bold tracking-tight flex justify-center items-start">
-                                <span class="text-xl mt-1 mr-1 text-indigo-200 font-medium">RM</span>
-                                <span id="home-total-remaining" class="text-white">0.00</span>
-                            </h2>
-                            <p class="text-[10px] text-indigo-200 mt-1">Dana RM <span id="home-total-fund">0.00</span> • Dibelanja RM <span id="home-total-spent">0.00</span></p>
+                        <div class="w-full flex-shrink-0 snap-center pr-3" aria-label="Baki Boleh Guna Keseluruhan">
+                            <div class="balance-card">
+                                <p class="text-sm text-indigo-100 font-medium flex items-center gap-2"><i class="fas fa-piggy-bank text-indigo-300"></i>Baki Boleh Guna Keseluruhan</p>
+                                <h2 class="text-4xl font-bold tracking-tight flex items-baseline">
+                                    <span class="text-xl mr-1.5 text-indigo-200 font-semibold">RM</span>
+                                    <span id="home-total-remaining" class="text-white">0.00</span>
+                                </h2>
+                                <p class="text-[11px] text-indigo-200">Dana RM <span id="home-total-fund">0.00</span> • Dibelanja RM <span id="home-total-spent">0.00</span></p>
+                            </div>
                         </div>
-                        <div class="w-full flex-shrink-0 snap-center px-1" aria-label="Baki Ikut Kategori">
-                            <p class="text-sm text-indigo-100 font-medium mb-2 text-center">Baki Ikut Kategori</p>
-                            <div id="home-cat-remaining" class="space-y-1 max-h-24 overflow-y-auto text-xs"></div>
+                        <div class="w-full flex-shrink-0 snap-center pr-3" aria-label="Baki Ikut Kategori">
+                            <div class="balance-card">
+                                <p class="text-sm text-indigo-100 font-medium flex items-center gap-2"><i class="fas fa-layer-group text-indigo-300"></i>Baki Ikut Kategori</p>
+                                <div id="home-cat-remaining" class="space-y-1 max-h-28 overflow-y-auto text-xs"></div>
+                            </div>
                         </div>
+                    </div>
                     </div>
                     <div id="balance-swiper-dots" class="flex justify-center gap-1.5 mt-3">
                         <button type="button" aria-label="Slaid 1" class="h-1.5 rounded-full bg-white w-4 transition-all"></button>
@@ -5342,6 +5355,13 @@ canvas[data-interactive-line]:focus-visible { outline:2px solid var(--p-accent,#
                     d.classList.toggle('bg-white', i === idx); d.classList.toggle('w-4', i === idx);
                     d.classList.toggle('bg-white/40', i !== idx); d.classList.toggle('w-1.5', i !== idx);
                 });
+            }, { passive: true });
+            // Di kad terakhir, swipe lagi -> kembali ke kad pertama (Baki Belanja Hari Ini)
+            let startX = 0;
+            track.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+            track.addEventListener('touchend', e => {
+                const atLast = Math.round(track.scrollLeft / track.clientWidth) === dots.length - 1;
+                if (atLast && startX - e.changedTouches[0].clientX > 40) track.scrollTo({ left: 0, behavior: 'smooth' });
             }, { passive: true });
         })();
 
