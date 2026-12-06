@@ -481,6 +481,145 @@ canvas[data-interactive-line]:focus-visible { outline:2px solid var(--p-accent,#
 .line-chart-readout { margin-top:9px; font-size:.75rem; color:var(--p-muted,#64748b); min-height:2em; }
 @media(prefers-reduced-motion:reduce) { .nav-item.active i,button:hover > i,.neo-card .fa-chart-line,.profile-settings-symbol i { animation:none!important; } }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style id="poket-flow-ui">
+/* =====================================================================
+   TEMA DEFAULT "FLOW" — gaya fintech bersih: latar kelabu-biru lembut,
+   kad putih bucu 22px, aksen biru, kad baki navy bertindan, nav rata.
+   CSS sahaja: tiada perubahan HTML/JS. Hanya untuk palet "default";
+   tema lain (cosmic/night/autumn/glass/pop) kekal seperti asal.
+   ===================================================================== */
+html[data-palette="default"] {
+  --df-page:#F3F5F9; --df-surface:#FFFFFF; --df-subtle:#F7F9FC; --df-pill:#EEF2F7;
+  --df-ink:#0F172A; --df-muted:#64748B; --df-faint:#94A3B8;
+  --df-line:rgba(15,23,42,.07); --df-line-strong:rgba(15,23,42,.12);
+  --df-blue:#2563EB; --df-blue-dark:#1D4ED8; --df-blue-soft:#EFF6FF; --df-blue-pill:#DBEAFE;
+  --df-green:#10B981; --df-red:#EF4444; --df-amber:#F59E0B;
+  --df-shadow:0 4px 18px rgba(15,23,42,.045),0 1px 3px rgba(15,23,42,.03);
+  --df-shadow-wallet:0 16px 34px rgba(15,23,42,.22);
+  --df-font:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  /* selaraskan pembolehubah sedia ada */
+  --p-surface:#FFFFFF; --p-soft:#EFF6FF; --p-line:rgba(15,23,42,.08); --p-accent:#2563EB; --p-solid:#2563EB;
+  --p-ink:#0F172A; --p-muted:#64748B; --p-hero-a:#F3F5F9;
+  --ui-accent:#2563EB; --ui-border:rgba(15,23,42,.07); --ui-surface:#FFFFFF; --ui-muted:#EFF6FF;
+  font-family:var(--df-font);
+}
+html.dark[data-palette="default"] {
+  --df-page:#0B1120; --df-surface:#131C31; --df-subtle:#1A253F; --df-pill:#1E293B;
+  --df-ink:#F8FAFC; --df-muted:#94A3B8; --df-faint:#64748B;
+  --df-line:rgba(148,163,184,.14); --df-line-strong:rgba(148,163,184,.24);
+  --df-blue:#3B82F6; --df-blue-dark:#93C5FD; --df-blue-soft:rgba(59,130,246,.16); --df-blue-pill:rgba(59,130,246,.30);
+  --df-green:#34D399; --df-red:#F87171; --df-amber:#FBBF24;
+  --df-shadow:0 6px 22px rgba(2,6,23,.36);
+  --df-shadow-wallet:0 16px 36px rgba(2,6,23,.55);
+  --p-surface:#131C31; --p-soft:rgba(59,130,246,.16); --p-line:rgba(148,163,184,.16); --p-accent:#93C5FD; --p-solid:#3B82F6;
+  --p-ink:#F8FAFC; --p-muted:#94A3B8; --p-hero-a:#0B1120;
+  --ui-accent:#93C5FD; --ui-border:rgba(148,163,184,.14); --ui-surface:#131C31; --ui-muted:rgba(59,130,246,.16);
+}
+.palette-default { background:linear-gradient(135deg,#0F172A,#1E3A8A 55%,#3B82F6)!important; }
+
+/* --- Latar & bingkai app --- */
+html[data-palette="default"] body { background:radial-gradient(circle at 20% 10%,#E0EAFF 0%,#EEF2F7 42%,#E5E9F2 100%) fixed; color:var(--df-ink); }
+html.dark[data-palette="default"] body { background:radial-gradient(circle at 20% 10%,#172554 0%,#090E1A 52%,#050811 100%) fixed; }
+html[data-palette="default"] #app-shell { background:var(--df-page)!important; box-shadow:0 24px 80px rgba(15,23,42,.12); border-color:transparent; }
+
+/* --- Hero dashboard: header di atas latar cerah, kad baki navy --- */
+html[data-palette="default"] body #balance-hero[class] { background:transparent!important; box-shadow:none; border-radius:0; padding:26px 20px 6px; color:var(--df-ink); overflow:visible; }
+html[data-palette="default"] #balance-hero > div.absolute { display:none; }
+html[data-palette="default"] #balance-hero [class*="text-indigo-"] { color:var(--df-muted)!important; }
+html[data-palette="default"] #balance-hero > .flex.mb-6 p.uppercase { text-transform:none; letter-spacing:0; font-size:.8125rem; font-weight:500; }
+html[data-palette="default"] #balance-hero #home-date { font-size:1.5rem; font-weight:800; letter-spacing:-.03em; color:var(--df-ink); }
+html[data-palette="default"] #balance-hero > .flex.mb-6 > .bg-white\/20 { background:var(--df-surface)!important; border:1px solid var(--df-line)!important; box-shadow:var(--df-shadow); border-radius:16px; backdrop-filter:none; }
+html[data-palette="default"] #balance-hero > .flex.mb-6 > .bg-white\/20 .font-bold { color:var(--df-blue); }
+
+/* Kad baki: navy dengan cahaya biru */
+html[data-palette="default"] #balance-hero .balance-card { background:radial-gradient(120% 95% at 88% 0%,rgba(59,130,246,.55),transparent 58%),linear-gradient(150deg,#0F172A 0%,#172554 60%,#1E3A8A 100%); border:1px solid rgba(255,255,255,.08); border-radius:24px; box-shadow:var(--df-shadow-wallet); color:#fff; }
+html[data-palette="default"] #balance-hero .balance-card { box-shadow:none; }
+html[data-palette="default"] #balance-hero .relative:has(> #balance-swiper) { filter:drop-shadow(0 14px 20px rgba(15,23,42,.2)); }
+html.dark[data-palette="default"] #balance-hero .relative:has(> #balance-swiper) { filter:drop-shadow(0 14px 22px rgba(2,6,23,.6)); }
+html[data-palette="default"] #balance-hero .balance-card [class*="text-indigo-"] { color:#CBD5E1!important; }
+html[data-palette="default"] #balance-hero .balance-card i[class*="text-indigo-"] { color:#93C5FD!important; }
+html[data-palette="default"] #balance-hero .balance-card #home-today-balance { font-weight:800; letter-spacing:-.035em; }
+html[data-palette="default"] #balance-hero .balance-card h2 { letter-spacing:-.03em; }
+/* Kad bertindan di belakang: warna biru & teal */
+html[data-palette="default"] #balance-hero .bg-white\/10[aria-hidden] { background:linear-gradient(135deg,#0EA5E9,#38BDF8)!important; border-color:transparent!important; border-radius:24px; opacity:.95; }
+html[data-palette="default"] #balance-hero .bg-white\/15[aria-hidden] { background:linear-gradient(135deg,#2563EB,#6366F1)!important; border-color:transparent!important; border-radius:24px; }
+/* Titik slaid */
+html[data-palette="default"] #balance-swiper-dots > button { background:#CBD5E1!important; }
+html[data-palette="default"] #balance-swiper-dots > button.w-4 { background:var(--df-ink)!important; }
+html.dark[data-palette="default"] #balance-swiper-dots > button { background:#334155!important; }
+
+/* Jalur Limit Harian / Telah Belanja jadi kad putih */
+html[data-palette="default"] #balance-hero > .bg-white\/10 { background:var(--df-surface)!important; border:1px solid var(--df-line)!important; box-shadow:var(--df-shadow); border-radius:22px; backdrop-filter:none; }
+html[data-palette="default"] #balance-hero > .bg-white\/10 .border-white\/10 { border-color:var(--df-line)!important; }
+html[data-palette="default"] #balance-hero > .bg-white\/10 p.uppercase { text-transform:none; letter-spacing:0; font-size:.75rem; font-weight:500; }
+html[data-palette="default"] #balance-hero > .bg-white\/10 .font-bold { font-size:1rem; font-weight:800; color:var(--df-ink); }
+html[data-palette="default"] #balance-hero .text-rose-300 { color:var(--df-red)!important; }
+/* Meter harian */
+html[data-palette="default"] .daily-meter-label { color:var(--df-muted); }
+html[data-palette="default"] .daily-meter-track { background:#E2E8F0; }
+html.dark[data-palette="default"] .daily-meter-track { background:#1E293B; }
+html[data-palette="default"] #daily-meter-fill { background-color:var(--df-blue)!important; }
+html[data-palette="default"] #daily-meter-fill[style*="253, 230, 138"] { background-color:var(--df-amber)!important; }
+html[data-palette="default"] #daily-meter-fill[style*="253, 164, 175"] { background-color:var(--df-red)!important; }
+/* Notis sebelum gaji */
+html[data-palette="default"] #payday-notification { background:#FFFBEB!important; border-color:#FDE68A!important; backdrop-filter:none; }
+html[data-palette="default"] #payday-notification :is(p,li,span) { color:#92400E!important; }
+html.dark[data-palette="default"] #payday-notification { background:rgba(245,158,11,.14)!important; border-color:rgba(245,158,11,.3)!important; }
+html.dark[data-palette="default"] #payday-notification :is(p,li,span) { color:#FCD34D!important; }
+html[data-palette="default"] #balance-hero + div { margin-top:0; padding-top:14px; }
+
+/* --- Kad umum --- */
+html[data-palette="default"] .rounded-3xl { border-radius:22px; }
+html[data-palette="default"] .tab-content :is(.shadow-sleek,.neo-card) { border:1px solid var(--df-line)!important; box-shadow:var(--df-shadow)!important; }
+html[data-palette="default"] #home-transaction-list > *, html[data-palette="default"] #full-transaction-list > * { border-radius:18px; }
+html[data-palette="default"] .tab-content h2.text-2xl { font-weight:800; letter-spacing:-.03em; }
+html[data-palette="default"] .tab-content h3 { letter-spacing:-.015em; }
+
+/* --- Peta warna: indigo -> biru, slate -> palet Flow (cerah) --- */
+html[data-palette="default"]:not(.dark) .bg-white { background-color:var(--df-surface)!important; }
+html[data-palette="default"]:not(.dark) .bg-slate-50 { background-color:var(--df-page)!important; }
+html[data-palette="default"]:not(.dark) .tab-content .bg-white .bg-slate-50,
+html[data-palette="default"]:not(.dark) [id$="-modal"] .bg-slate-50 { background-color:var(--df-subtle)!important; }
+html[data-palette="default"]:not(.dark) :is(.bg-slate-100,.bg-slate-200\/50) { background-color:var(--df-pill)!important; }
+html[data-palette="default"]:not(.dark) :is(.bg-indigo-50,.bg-indigo-500\/10,.bg-indigo-600\/10) { background-color:var(--df-blue-soft)!important; }
+html[data-palette="default"]:not(.dark) .bg-indigo-100 { background-color:var(--df-blue-pill)!important; }
+html[data-palette="default"]:not(.dark) :is(.bg-indigo-600,.bg-indigo-500) { background-color:var(--df-blue)!important; }
+html[data-palette="default"]:not(.dark) :is(.text-indigo-600,.text-indigo-500,.text-indigo-400,.text-indigo-700) { color:var(--df-blue)!important; }
+html[data-palette="default"]:not(.dark) :is(.text-slate-800,.text-slate-700) { color:var(--df-ink)!important; }
+html[data-palette="default"] :is(.border-indigo-500,.border-indigo-600,.border-indigo-400) { border-color:var(--df-blue)!important; }
+html[data-palette="default"]:not(.dark) :is(.border-slate-100,.border-slate-200) { border-color:var(--df-line)!important; }
+/* (gelap) */
+html.dark[data-palette="default"] .dark\:bg-slate-800 { background-color:var(--df-surface)!important; }
+html.dark[data-palette="default"] .dark\:bg-slate-900 { background-color:var(--df-page)!important; }
+html.dark[data-palette="default"] :is(.dark\:bg-slate-700,.dark\:bg-slate-700\/50) { background-color:var(--df-subtle)!important; }
+html.dark[data-palette="default"] :is(.dark\:bg-indigo-500\/10,.dark\:bg-indigo-500\/15,.dark\:bg-indigo-500\/20,.dark\:bg-indigo-500\/30) { background-color:var(--df-blue-soft)!important; }
+html.dark[data-palette="default"] :is(.bg-indigo-600,.bg-indigo-500,.dark\:bg-indigo-600) { background-color:var(--df-blue)!important; }
+html.dark[data-palette="default"] :is(.dark\:text-indigo-300,.dark\:text-indigo-400) { color:var(--df-blue-dark)!important; }
+html.dark[data-palette="default"] :is(.dark\:border-slate-700,.dark\:border-slate-700\/50,.dark\:border-slate-800) { border-color:var(--df-line)!important; }
+/* Gradient indigo/violet -> biru */
+html[data-palette="default"] :is([class*="from-indigo-"],[class*="from-violet-"]):not(#balance-hero) { --tw-gradient-from:#2563EB!important; --tw-gradient-to:#1D4ED8!important; --tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)!important; }
+/* Butang utama */
+html[data-palette="default"] button:is(.bg-indigo-600,.bg-indigo-500) { box-shadow:0 6px 16px rgba(37,99,235,.26); }
+
+/* --- Input --- */
+html[data-palette="default"] :is(input,select,textarea):focus { border-color:var(--df-blue)!important; box-shadow:0 0 0 4px rgba(37,99,235,.12)!important; --tw-ring-color:transparent; }
+html[data-palette="default"] :is(button,[role=button]):focus-visible { outline-color:var(--df-blue); }
+
+/* --- Navigasi bawah: bar rata, aktif = biru + titik --- */
+html[data-palette="default"] #app-shell nav { bottom:0; width:100%; max-width:28rem; border-radius:24px 24px 0 0; border:1px solid var(--df-line); border-bottom:0; background:rgba(255,255,255,.94); backdrop-filter:blur(18px); box-shadow:0 -8px 28px rgba(15,23,42,.06); padding:8px 10px calc(8px + env(safe-area-inset-bottom)); }
+html.dark[data-palette="default"] #app-shell nav { background:rgba(15,23,42,.92); box-shadow:0 -8px 28px rgba(2,6,23,.4); }
+html[data-palette="default"] .nav-item { position:relative; color:var(--df-faint); min-height:52px; border-radius:14px; }
+html[data-palette="default"] .nav-item > span:last-child { font-weight:600; }
+html[data-palette="default"] .nav-item.active { background:transparent!important; color:var(--df-blue)!important; }
+html[data-palette="default"] .nav-item.active > span:last-child { font-weight:800; }
+html[data-palette="default"] .nav-item.active::after { content:''; position:absolute; bottom:2px; left:50%; width:5px; height:5px; margin-left:-2.5px; border-radius:50%; background:currentColor; }
+html.dark[data-palette="default"] .nav-item.active { color:var(--df-blue-dark)!important; }
+
+/* --- Butang + terapung: bulat biru dengan cincin --- */
+html[data-palette="default"] #floating-add-btn { bottom:calc(88px + env(safe-area-inset-bottom)); border-radius:50%; background:linear-gradient(135deg,#2563EB,#1D4ED8)!important; border:4px solid var(--df-page); box-shadow:0 10px 24px rgba(37,99,235,.42); width:58px; height:58px; }
+html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgba(37,99,235,.52); }
+</style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 antialiased flex justify-center transition-colors duration-300">
 
@@ -981,7 +1120,7 @@ canvas[data-interactive-line]:focus-visible { outline:2px solid var(--p-accent,#
                         <div class="profile-settings-clip"><div class="profile-settings-inner">
 <fieldset class="palette-settings" id="palette-settings">
 <legend>Tema Aplikasi</legend><p class="palette-help">Pilih warna kegemaran anda. Setiap tema menyokong mod cerah dan gelap.</p>
-<div class="palette-options"><label class="palette-option"><input class="palette-radio" type="radio" name="app-palette" value="default" onchange="selectAppPalette(this.value)"><span class="palette-card"><span class="palette-swatch palette-default" aria-hidden="true"></span><span><span class="palette-name">Default</span><span class="palette-caption">Warna asal indigo dan violet</span></span><span class="palette-check" aria-hidden="true">✓</span></span></label><label class="palette-option"><input class="palette-radio" type="radio" name="app-palette" value="cosmic" onchange="selectAppPalette(this.value)"><span class="palette-card"><span class="palette-swatch palette-cosmic" aria-hidden="true"></span><span><span class="palette-name">Cosmic Beauty</span><span class="palette-caption">Ungu kosmik dengan sentuhan magenta</span></span><span class="palette-check" aria-hidden="true">✓</span></span></label><label class="palette-option"><input class="palette-radio" type="radio" name="app-palette" value="night" onchange="selectAppPalette(this.value)"><span class="palette-card"><span class="palette-swatch palette-night" aria-hidden="true"></span><span><span class="palette-name">Star at Night</span><span class="palette-caption">Biru malam dengan aksen biru ais</span></span><span class="palette-check" aria-hidden="true">✓</span></span></label><label class="palette-option"><input class="palette-radio" type="radio" name="app-palette" value="autumn" onchange="selectAppPalette(this.value)"><span class="palette-card"><span class="palette-swatch palette-autumn" aria-hidden="true"></span><span><span class="palette-name">Autumn Color</span><span class="palette-caption">Jingga hangat dengan tona amber</span></span><span class="palette-check" aria-hidden="true">✓</span></span></label><label class="palette-option"><input class="palette-radio" type="radio" name="app-palette" value="glass" onchange="selectAppPalette(this.value)"><span class="palette-card"><span class="palette-swatch palette-glass" aria-hidden="true"></span><span><span class="palette-name">Glossy Glass</span><span class="palette-caption">Kaca lutsinar dengan kilauan indigo</span></span><span class="palette-check" aria-hidden="true">✓</span></span></label><label class="palette-option"><input class="palette-radio" type="radio" name="app-palette" value="pop" onchange="selectAppPalette(this.value)"><span class="palette-card"><span class="palette-swatch palette-pop" aria-hidden="true"></span><span><span class="palette-name">Ceria Pop</span><span class="palette-caption">Lime ceria, kad pastel &amp; teks tebal</span></span><span class="palette-check" aria-hidden="true">✓</span></span></label></div><p id="palette-save-status" role="status" aria-live="polite">Pilihan tema disimpan secara automatik pada peranti ini.</p></fieldset>                <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-sleek p-2">
+<div class="palette-options"><label class="palette-option"><input class="palette-radio" type="radio" name="app-palette" value="default" onchange="selectAppPalette(this.value)"><span class="palette-card"><span class="palette-swatch palette-default" aria-hidden="true"></span><span><span class="palette-name">Default</span><span class="palette-caption">Biru moden dengan kad navy</span></span><span class="palette-check" aria-hidden="true">✓</span></span></label><label class="palette-option"><input class="palette-radio" type="radio" name="app-palette" value="cosmic" onchange="selectAppPalette(this.value)"><span class="palette-card"><span class="palette-swatch palette-cosmic" aria-hidden="true"></span><span><span class="palette-name">Cosmic Beauty</span><span class="palette-caption">Ungu kosmik dengan sentuhan magenta</span></span><span class="palette-check" aria-hidden="true">✓</span></span></label><label class="palette-option"><input class="palette-radio" type="radio" name="app-palette" value="night" onchange="selectAppPalette(this.value)"><span class="palette-card"><span class="palette-swatch palette-night" aria-hidden="true"></span><span><span class="palette-name">Star at Night</span><span class="palette-caption">Biru malam dengan aksen biru ais</span></span><span class="palette-check" aria-hidden="true">✓</span></span></label><label class="palette-option"><input class="palette-radio" type="radio" name="app-palette" value="autumn" onchange="selectAppPalette(this.value)"><span class="palette-card"><span class="palette-swatch palette-autumn" aria-hidden="true"></span><span><span class="palette-name">Autumn Color</span><span class="palette-caption">Jingga hangat dengan tona amber</span></span><span class="palette-check" aria-hidden="true">✓</span></span></label><label class="palette-option"><input class="palette-radio" type="radio" name="app-palette" value="glass" onchange="selectAppPalette(this.value)"><span class="palette-card"><span class="palette-swatch palette-glass" aria-hidden="true"></span><span><span class="palette-name">Glossy Glass</span><span class="palette-caption">Kaca lutsinar dengan kilauan indigo</span></span><span class="palette-check" aria-hidden="true">✓</span></span></label><label class="palette-option"><input class="palette-radio" type="radio" name="app-palette" value="pop" onchange="selectAppPalette(this.value)"><span class="palette-card"><span class="palette-swatch palette-pop" aria-hidden="true"></span><span><span class="palette-name">Ceria Pop</span><span class="palette-caption">Lime ceria, kad pastel &amp; teks tebal</span></span><span class="palette-check" aria-hidden="true">✓</span></span></label></div><p id="palette-save-status" role="status" aria-live="polite">Pilihan tema disimpan secara automatik pada peranti ini.</p></fieldset>                <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-sleek p-2">
                     <div class="p-4 flex items-center justify-between">
                         <div class="flex items-center space-x-3">
                             <div class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-300">
@@ -1906,7 +2045,9 @@ canvas[data-interactive-line]:focus-visible { outline:2px solid var(--p-accent,#
                         <div class="flex flex-wrap gap-3 mt-3 text-[10px]">
                             <span class="flex items-center gap-1.5"><span class="w-3 h-1 rounded-full bg-emerald-500 inline-block"></span><span class="text-slate-500 dark:text-slate-400">Pelan anda</span></span>
                             <span class="flex items-center gap-1.5"><span class="w-3 h-1 rounded-full bg-rose-400 inline-block"></span><span class="text-slate-500 dark:text-slate-400">Minimum sahaja</span></span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block"></span><span class="text-slate-500 dark:text-slate-400">Kedudukan kini</span></span>
                         </div>
+                        <div id="debt-chart-status" class="grid grid-cols-3 gap-2 mt-3"></div>
                         <p id="debt-chart-note" class="text-[10px] text-slate-400 mt-2 leading-relaxed"></p>
                     </div>
 
@@ -4136,8 +4277,13 @@ canvas[data-interactive-line]:focus-visible { outline:2px solid var(--p-accent,#
             if (!canvas || typeof Chart === 'undefined') return;
             const noteEl = document.getElementById('debt-chart-note');
 
+            const statusEl = document.getElementById('debt-chart-status');
             if (debtProjectionChart) { debtProjectionChart.destroy(); debtProjectionChart = null; }
-            if (getActiveDebts().length === 0) { if (noteEl) noteEl.innerText = 'Tiada baki hutang aktif untuk diunjurkan.'; return; }
+            if (getActiveDebts().length === 0) {
+                if (noteEl) noteEl.innerText = 'Tiada baki hutang aktif untuk diunjurkan.';
+                if (statusEl) statusEl.innerHTML = '';
+                return;
+            }
 
             const base = simulateDebtPayoff(0);
             const planMonths = plan.feasible ? plan.months : 120;
@@ -4148,23 +4294,63 @@ canvas[data-interactive-line]:focus-visible { outline:2px solid var(--p-accent,#
             const planLine = projectDebtTimeline(debtExtraPayment, horizon);
             const minLine = projectDebtTimeline(0, horizon);
 
+            // Senarai bulan yang diplot — pastikan bulan tamat pelan anda sentiasa ada sebagai titik
+            const monthList = [];
+            for (let m = 0; m <= horizon; m += step) monthList.push(m);
+            if (plan.feasible && plan.months <= horizon && !monthList.includes(plan.months)) {
+                monthList.push(plan.months); monthList.sort((a, b) => a - b);
+            }
+            const endIdx = plan.feasible ? monthList.indexOf(plan.months) : -1;
+
             const labels = [], planData = [], minData = [];
-            for (let m = 0; m <= horizon; m += step) {
-                labels.push(m % 12 === 0 ? `${m / 12}T` : `${m}b`);
+            monthList.forEach(m => {
+                labels.push(m === 0 ? 'Kini' : shortMonthYearLabel(m));
                 planData.push(+planLine[m].toFixed(2));
                 minData.push(+minLine[m].toFixed(2));
-            }
+            });
 
             const isDark = document.documentElement.classList.contains('dark');
             const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.2)';
             const tickColor = isDark ? '#94a3b8' : '#64748b';
 
+            // Titik penanda: "Kini" (indigo) pada bulan 0, "Tamat" (hijau) pada bulan hutang habis
+            const pointRadius = monthList.map((_, i) => i === 0 ? 6 : (i === endIdx ? 5 : 0));
+            const pointBg = monthList.map((_, i) => i === 0 ? '#6366f1' : '#10b981');
+            const markerPlugin = {
+                id: 'debtMarkers',
+                afterDatasetsDraw(chart) {
+                    const meta = chart.getDatasetMeta(0);
+                    const ctx = chart.ctx;
+                    const drawTag = (idx, text, color, align) => {
+                        const pt = meta.data[idx];
+                        if (!pt) return;
+                        ctx.save();
+                        ctx.font = 'bold 9px sans-serif';
+                        const w = ctx.measureText(text).width + 8;
+                        let x = align === 'right' ? pt.x - w - 6 : pt.x + 6;
+                        x = Math.max(chart.chartArea.left, Math.min(x, chart.chartArea.right - w));
+                        const y = Math.max(chart.chartArea.top, pt.y - 20);
+                        ctx.fillStyle = color;
+                        ctx.beginPath();
+                        if (ctx.roundRect) ctx.roundRect(x, y, w, 14, 4); else ctx.rect(x, y, w, 14);
+                        ctx.fill();
+                        ctx.fillStyle = '#fff';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(text, x + 4, y + 7);
+                        ctx.restore();
+                    };
+                    drawTag(0, `Kini RM ${formatRMShort(planData[0])}`, '#6366f1', 'left');
+                    if (endIdx > 0) drawTag(endIdx, `Tamat ${payoffDateLabel(plan.months)}`, '#10b981', 'right');
+                }
+            };
+
             debtProjectionChart = new Chart(canvas.getContext('2d'), {
                 type: 'line',
+                plugins: [markerPlugin],
                 data: {
                     labels,
                     datasets: [
-                        { label: 'Pelan anda', data: planData, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.12)', fill: true, tension: 0.25, pointRadius: 0, borderWidth: 2.5 },
+                        { label: 'Pelan anda', data: planData, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.12)', fill: true, tension: 0.25, pointRadius, pointHoverRadius: 4, pointBackgroundColor: pointBg, pointBorderColor: '#fff', pointBorderWidth: 2, borderWidth: 2.5 },
                         { label: 'Minimum sahaja', data: minData, borderColor: '#fb7185', backgroundColor: 'transparent', fill: false, tension: 0.25, pointRadius: 0, borderWidth: 2, borderDash: [5, 4] }
                     ]
                 },
@@ -4176,7 +4362,10 @@ canvas[data-interactive-line]:focus-visible { outline:2px solid var(--p-accent,#
                         datalabels: { display: false },
                         tooltip: {
                             callbacks: {
-                                title: items => `Bulan ${items[0].dataIndex * step}`,
+                                title: items => {
+                                    const m = monthList[items[0].dataIndex];
+                                    return m === 0 ? `Kini (${payoffDateLabel(0)})` : `${payoffDateLabel(m)} • bulan ke-${m}`;
+                                },
                                 label: ctx => `${ctx.dataset.label}: RM ${ctx.parsed.y.toFixed(2)}`
                             }
                         }
@@ -4187,6 +4376,26 @@ canvas[data-interactive-line]:focus-visible { outline:2px solid var(--p-accent,#
                     }
                 }
             });
+
+            // Ringkasan bawah graf: kedudukan terkini, baki bulan, bulan/tahun tamat
+            if (statusEl) {
+                const origTotal = debts.reduce((s, d) => s + (parseFloat(d.balance) || 0), 0);
+                const curTotal = getTotalCurrentBalance();
+                const paidPct = origTotal > 0 ? Math.min(100, Math.max(0, (1 - curTotal / origTotal) * 100)) : 0;
+                const box = (label, value, sub, cls) => `
+                    <div class="rounded-xl p-2.5 ${cls}">
+                        <p class="text-[9px] uppercase tracking-wider font-semibold opacity-70">${label}</p>
+                        <p class="text-sm font-extrabold mt-0.5 leading-tight">${value}</p>
+                        <p class="text-[9px] opacity-70 mt-0.5">${sub}</p>
+                    </div>`;
+                statusEl.innerHTML =
+                    box('Kedudukan Kini', `RM ${formatRMShort(curTotal)}`, `${paidPct.toFixed(0)}% dah dibayar • ${payoffDateLabel(0)}`,
+                        'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300') +
+                    box('Baki Bulan', plan.feasible ? `${plan.months} bulan` : '—', plan.feasible ? formatMonthsLabel(plan.months) + ' lagi' : 'Tidak mencapai sifar',
+                        'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300') +
+                    box('Tamat Pada', plan.feasible ? payoffDateLabel(plan.months) : '—', plan.feasible ? 'Bayaran terakhir' : 'Naikkan bayaran',
+                        'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300');
+            }
 
             if (noteEl) {
                 noteEl.innerText = plan.feasible && base.feasible
@@ -4209,6 +4418,14 @@ canvas[data-interactive-line]:focus-visible { outline:2px solid var(--p-accent,#
             d.setDate(1);
             d.setMonth(d.getMonth() + monthsFromNow);
             return d.toLocaleDateString('ms-MY', { month: 'short', year: 'numeric' });
+        }
+
+        // Label paksi-x ringkas, cth. "Jan 27"
+        function shortMonthYearLabel(monthsFromNow) {
+            const d = new Date();
+            d.setDate(1);
+            d.setMonth(d.getMonth() + monthsFromNow);
+            return d.toLocaleDateString('ms-MY', { month: 'short' }) + ' ' + String(d.getFullYear()).slice(-2);
         }
 
         /* =========================================================
