@@ -1212,11 +1212,16 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
                     <input type="hidden" id="input-type" value="expense">
 
                     <div id="savings-transfer-wrap" class="hidden bg-slate-50 dark:bg-slate-900 rounded-xl p-2 border border-slate-100 dark:border-slate-800">
-                        <label class="text-[10px] uppercase font-bold text-slate-400 px-2 block">Pindah Ke Akaun Simpanan</label>
+                        <label for="input-savings-direction" class="text-[10px] uppercase font-bold text-slate-400 px-2 block">Arah Pindahan</label>
+                        <select id="input-savings-direction" onchange="onSavingsDirectionChange()" class="w-full px-2 py-1 mb-2 bg-transparent text-slate-700 dark:text-white outline-none text-sm font-medium">
+                            <option value="in">Akaun Utama → Simpanan</option>
+                            <option value="out">Simpanan → Akaun Utama</option>
+                        </select>
+                        <label id="savings-account-label" for="input-savings-account" class="text-[10px] uppercase font-bold text-slate-400 px-2 block">Pindah Ke Akaun Simpanan</label>
                         <select id="input-savings-account" class="w-full px-2 py-1 bg-transparent text-slate-700 dark:text-white outline-none text-sm font-medium">
                             <option value="">- Pilih akaun simpanan -</option>
                         </select>
-                        <p class="text-[9px] text-slate-400 px-2 pb-1">Jumlah di bawah akan dipindahkan terus ke akaun simpanan yang dipilih.</p>
+                        <p id="savings-transfer-hint" class="text-[9px] text-slate-400 px-2 pb-1">Jumlah di bawah akan dipindahkan terus ke akaun simpanan yang dipilih.</p>
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">
@@ -5259,7 +5264,9 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
             if (!tx) return;
 
             currentEditId = id;
-            setInputType(tx.type);
+            // Pindahan Simpanan -> Akaun Utama disimpan sebagai 'income' + fromSavings, tapi diedit dalam tab Simpan
+            document.getElementById('input-savings-direction').value = tx.fromSavings ? 'out' : 'in';
+            setInputType(tx.fromSavings ? 'savings' : tx.type);
             document.getElementById('input-date').value = tx.date;
 
             setTimeout(() => { document.getElementById('input-category').value = tx.category; }, 50);
@@ -5271,7 +5278,7 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
             document.getElementById('input-is-debt').checked = !!tx.isDebtPayment;
             toggleDebtLinkSelect();
             if (tx.isDebtPayment && tx.debtId) document.getElementById('input-debt-select').value = tx.debtId;
-            if (tx.type === 'savings' && tx.savingsAccountId && document.getElementById('input-savings-account')) {
+            if ((tx.type === 'savings' || tx.fromSavings) && tx.savingsAccountId && document.getElementById('input-savings-account')) {
                 document.getElementById('input-savings-account').value = tx.savingsAccountId;
             }
             document.getElementById('input-amount').value = tx.amount.toFixed(2);
@@ -5395,7 +5402,30 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
             const sel = document.getElementById('input-savings-account');
             if (!sel) return;
             sel.innerHTML = '<option value="">- Pilih akaun simpanan -</option>' +
-                savingsAccounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
+                savingsAccounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)} (RM ${(parseFloat(a.amount) || 0).toFixed(2)})</option>`).join('');
+        }
+
+        const SAVINGS_TRANSFER_TEXT = { in: 'Pindahan ke Simpanan', out: 'Pindahan dari Simpanan' };
+        // Kemas kini label ikut arah; Keterangan hanya ditukar jika masih teks lalai (bukan taipan pengguna)
+        function onSavingsDirectionChange() {
+            const out = document.getElementById('input-savings-direction').value === 'out';
+            document.getElementById('savings-account-label').innerText = out ? 'Pindah Dari Akaun Simpanan' : 'Pindah Ke Akaun Simpanan';
+            document.getElementById('savings-transfer-hint').innerText = out
+                ? 'Jumlah di bawah akan ditolak dari akaun simpanan dan ditambah ke baki akaun utama.'
+                : 'Jumlah di bawah akan dipindahkan terus ke akaun simpanan yang dipilih.';
+            const textEl = document.getElementById('input-text');
+            if (!textEl.value || Object.values(SAVINGS_TRANSFER_TEXT).includes(textEl.value)) {
+                textEl.value = SAVINGS_TRANSFER_TEXT[out ? 'out' : 'in'];
+            }
+        }
+
+        // Pintasan dari kad akaun di tab Simpanan
+        function openSavingsWithdraw(id) {
+            prepareNewTx();
+            document.getElementById('input-date').value = getLocalYYYYMMDD();
+            document.getElementById('input-savings-direction').value = 'out';
+            setInputType('savings');
+            document.getElementById('input-savings-account').value = String(id);
         }
         function setInputType(type) {
             document.getElementById('input-type').value = type;
@@ -5416,7 +5446,7 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
                 document.getElementById('btn-savings').className = "flex-1 py-3 text-sm font-bold text-indigo-500 dark:text-indigo-400 z-10 transition-colors";
                 document.getElementById('savings-transfer-wrap').classList.remove('hidden');
                 populateSavingsAccountSelect();
-                if (!document.getElementById('input-text').value) document.getElementById('input-text').value = 'Pindahan ke Simpanan';
+                onSavingsDirectionChange();
             }
             populateDescriptionSuggestions(type === 'savings' ? 'expense' : type);
         }
@@ -5714,12 +5744,26 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
             const savingsAccountVal = document.getElementById('input-savings-account') ? document.getElementById('input-savings-account').value : '';
             if (isSavings && !savingsAccountVal) { alert('Sila pilih akaun simpanan untuk pindahan ini.'); return; }
 
+            const isWithdraw = isSavings && document.getElementById('input-savings-direction').value === 'out';
+            if (isWithdraw) {
+                const acc = savingsAccounts.find(a => String(a.id) === savingsAccountVal);
+                const editing = currentEditId ? transactions.find(t => t.id === currentEditId) : null;
+                // Semasa edit, kesan rekod lama pada akaun yang sama dibalikkan dahulu
+                const available = (parseFloat(acc && acc.amount) || 0) - savingsTxEffect(editing, savingsAccountVal);
+                if (amt > available + 0.005) {
+                    alert(`Baki akaun simpanan tidak mencukupi. Baki tersedia: RM ${Math.max(0, available).toFixed(2)}`);
+                    return;
+                }
+            }
+
             const txData = {
                 date: document.getElementById('input-date').value,
                 category: isSavings ? 'Simpanan' : document.getElementById('input-category').value,
                 text: document.getElementById('input-text').value,
                 amount: amt,
-                type: typeVal,
+                // Keluar dari simpanan = wang masuk ke akaun utama, jadi dikira seperti pendapatan dalam semua baki
+                type: isWithdraw ? 'income' : typeVal,
+                fromSavings: isWithdraw,
                 isBill: isExpense && document.getElementById('input-is-bill').checked,
                 isDebtPayment: isDebtChecked && !!debtSelectVal,
                 debtId: isDebtChecked && debtSelectVal ? debtSelectVal : null,
@@ -5766,16 +5810,20 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
 
         // Transfer/laraskan baki Akaun Simpanan bila rekod jenis "Simpan" ditambah/diedit.
         // oldTx = rekod sebelum diedit (untuk balikkan sumbangan lama supaya tidak berganda).
+        // Kesan satu rekod pada baki akaun simpanan: + masuk, - keluar, 0 jika tiada kaitan.
+        function savingsTxEffect(tx, accountId) {
+            if (!tx || !tx.savingsAccountId || String(tx.savingsAccountId) !== String(accountId)) return 0;
+            const amt = parseFloat(tx.amount) || 0;
+            return tx.type === 'savings' ? amt : (tx.fromSavings ? -amt : 0);
+        }
         function syncSavingsTransferFromTx(oldTx, newTxData) {
             let changed = false;
-            if (oldTx && oldTx.type === 'savings' && oldTx.savingsAccountId) {
-                const oldAcc = savingsAccounts.find(a => String(a.id) === String(oldTx.savingsAccountId));
-                if (oldAcc) { oldAcc.amount = Math.max(0, (parseFloat(oldAcc.amount) || 0) - (parseFloat(oldTx.amount) || 0)); changed = true; }
-            }
-            if (newTxData.type === 'savings' && newTxData.savingsAccountId) {
-                const newAcc = savingsAccounts.find(a => String(a.id) === String(newTxData.savingsAccountId));
-                if (newAcc) { newAcc.amount = (parseFloat(newAcc.amount) || 0) + (parseFloat(newTxData.amount) || 0); changed = true; }
-            }
+            savingsAccounts.forEach(acc => {
+                const delta = savingsTxEffect(newTxData, acc.id) - savingsTxEffect(oldTx, acc.id);
+                if (!delta) return;
+                acc.amount = Math.max(0, Math.round(((parseFloat(acc.amount) || 0) + delta) * 100) / 100);
+                changed = true;
+            });
             if (changed) {
                 saveSavingsAccounts();
                 if (typeof renderSavingsAccounts === 'function') renderSavingsAccounts();
@@ -6184,6 +6232,7 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
                             <div class="min-w-0">
                                 <p class="font-bold text-slate-700 dark:text-slate-200 text-sm truncate">${acc.name}</p>
                                 <p class="text-emerald-500 font-bold text-sm mt-0.5">RM ${acc.amount.toFixed(2)}</p>
+                                ${acc.amount > 0 ? `<button type="button" onclick="openSavingsWithdraw(${acc.id})" class="mt-1.5 px-2.5 py-1.5 rounded-lg text-[10px] font-bold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400"><i class="fas fa-right-left mr-1"></i>Pindah ke Akaun Utama</button>` : ''}
                             </div>
                         </div>
                         <div class="flex flex-col space-y-1 flex-shrink-0">
