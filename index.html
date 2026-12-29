@@ -1257,8 +1257,13 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
                             <input type="date" id="input-date" required class="w-full px-2 py-1 bg-transparent text-slate-700 dark:text-white outline-none text-sm font-medium">
                         </div>
                         <div class="bg-slate-50 dark:bg-slate-900 rounded-xl p-2 border border-slate-100 dark:border-slate-800">
-                            <label class="text-[10px] uppercase font-bold text-slate-400 px-2 block">Kategori</label>
-                            <select id="input-category" class="w-full px-1 py-1 bg-transparent text-slate-700 dark:text-white outline-none text-sm font-medium">
+                            <span class="text-[10px] uppercase font-bold text-slate-400 px-2 block">Kategori</span>
+                            <button type="button" id="category-picker-btn" onclick="toggleCategoryPicker()" aria-expanded="false" aria-controls="category-picker" class="w-full px-2 py-1 flex items-center gap-2 text-left text-slate-700 dark:text-white text-sm font-medium">
+                                <i id="category-picker-icon" class="fas fa-tag w-5 text-center text-indigo-500"></i>
+                                <span id="category-picker-name" class="flex-1 min-w-0 truncate"></span>
+                                <i id="category-picker-chevron" class="fas fa-chevron-down text-[10px] text-slate-400"></i>
+                            </button>
+                            <select id="input-category" class="hidden" tabindex="-1" aria-hidden="true">
                                 <option value="Makan">Makan & Minum</option>
                                 <option value="Dapur">Barang Dapur</option>
                                 <option value="Minyak">Minyak Petrol</option>
@@ -1267,6 +1272,7 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
                             </select>
                         </div>
                     </div>
+                    <div id="category-picker" role="group" aria-label="Pilih kategori" class="hidden grid grid-cols-4 gap-2 max-h-56 overflow-y-auto bg-slate-50 dark:bg-slate-900 rounded-xl p-2 border border-slate-100 dark:border-slate-800"></div>
 
                     <div class="bg-slate-50 dark:bg-slate-900 rounded-xl p-2 border border-slate-100 dark:border-slate-800">
                         <label class="text-[10px] uppercase font-bold text-slate-400 px-2 block">Keterangan</label>
@@ -1644,9 +1650,15 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
 
                 <div class="bg-slate-50 dark:bg-slate-900 rounded-xl p-3 border border-slate-100 dark:border-slate-800">
                     <label class="text-[10px] uppercase font-bold text-slate-400 block mb-1">Nama Kategori</label>
-                    <input type="text" id="category-form-input" placeholder="Cth: Hiburan" autocomplete="off"
-                        class="w-full bg-transparent text-slate-800 dark:text-white outline-none font-bold text-lg">
+                    <div class="flex items-center gap-3">
+                        <span class="w-10 h-10 flex-shrink-0 rounded-xl flex items-center justify-center bg-indigo-600 text-white"><i id="category-form-icon" class="fas fa-tag"></i></span>
+                        <input type="text" id="category-form-input" placeholder="Cth: Hiburan" autocomplete="off" oninput="onCategoryNameInput()"
+                            class="w-full min-w-0 bg-transparent text-slate-800 dark:text-white outline-none font-bold text-lg">
+                    </div>
                 </div>
+
+                <p id="category-icon-label" class="text-[10px] uppercase font-bold text-slate-400 mt-4 mb-2">Pilih Ikon</p>
+                <div id="category-icon-grid" role="group" aria-labelledby="category-icon-label" class="grid grid-cols-6 gap-2 max-h-56 overflow-y-auto p-1"></div>
 
                 <button type="button" onclick="saveCategoryForm()" class="w-full bg-slate-800 dark:bg-indigo-600 text-white font-bold py-4 rounded-2xl shadow-sleek hover:bg-slate-900 transition-all mt-5 text-sm tracking-wide">
                     SIMPAN KATEGORI
@@ -2191,6 +2203,27 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
             class="fixed bottom-24 right-5 w-14 h-14 bg-gradient-to-tr from-indigo-600 to-violet-500 rounded-full flex items-center justify-center text-white text-2xl shadow-glow transform transition hover:scale-105 active:scale-95 z-40">
             <i class="fas fa-plus"></i>
         </button>
+        <button id="ai-fab" type="button" aria-label="Pembantu AI" title="Pembantu AI" onclick="openAiChat()"><i class="fas fa-robot" aria-hidden="true"></i></button>
+
+        <!-- ========================================== -->
+        <!-- PEMBANTU AI (js/ai-engine.js, js/ai-chat.js) -->
+        <!-- ========================================== -->
+        <div id="ai-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="ai-title">
+            <div class="ai-header">
+                <button type="button" id="ai-close" class="ai-round" aria-label="Tutup" onclick="closeAiChat()"><i class="fas fa-arrow-left" aria-hidden="true"></i></button>
+                <div class="ai-grow"><h3 id="ai-title">Pembantu AI</h3><small id="ai-subtitle"></small></div>
+                <button type="button" id="ai-settings-btn" class="ai-round" aria-label="Tetapan AI" aria-pressed="false" onclick="aiToggleSettings()"><i class="fas fa-gear" aria-hidden="true"></i></button>
+            </div>
+            <div id="ai-body"></div>
+            <div id="ai-composer">
+                <div id="ai-chips"></div>
+                <form id="ai-form">
+                    <textarea id="ai-input" rows="1" maxlength="2000" aria-label="Mesej kepada AI" placeholder="Cth: nasi ayam 8.50" enterkeyhint="send"></textarea>
+                    <button type="submit" id="ai-send" class="ai-send" aria-label="Hantar"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+                    <button type="button" id="ai-stop" class="ai-send hidden" aria-label="Berhenti"><i class="fas fa-stop" aria-hidden="true"></i></button>
+                </form>
+            </div>
+        </div>
 
         <!-- ========================================== -->
         <!-- BOTTOM NAVIGATION (Home di tengah, ikon lebih besar) -->
@@ -2372,7 +2405,7 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
         const BACKUP_PREFIX = 'poket_';
         const BACKUP_ARRAY_KEYS = ['poket_tx', 'poket_savings', 'poket_savings_history', 'poket_debts', 'poket_salary_commitments',
             'poket_filament_stock', 'poket_expense_categories', 'poket_income_categories', 'poket_dismissed_bills', 'poket_enabled_features'];
-        const BACKUP_OBJECT_KEYS = ['poket_plan', 'poket_ui_prefs', 'poket_category_colors', 'poket_payday_dismissed'];
+        const BACKUP_OBJECT_KEYS = ['poket_plan', 'poket_ui_prefs', 'poket_category_colors', 'poket_category_icons', 'poket_payday_dismissed'];
 
         function getAppStorage() {
             const out = {};
@@ -2489,6 +2522,7 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
             
             // Butang "+" terapung hanya dipaparkan di tab Home
             document.getElementById('floating-add-btn').classList.toggle('hidden', tabId !== 'home');
+            document.getElementById('ai-fab').classList.toggle('hidden', tabId !== 'home');
 
             if(tabId === 'history') {
                 populateHistoryFilters();
@@ -2987,6 +3021,50 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
             localStorage.setItem('poket_income_categories', JSON.stringify(customIncomeCategories));
         }
 
+        // --- IKON KATEGORI ---
+        // Hanya ikon Font Awesome 6.0 "solid" percuma dalam senarai ini boleh digunakan/disimpan.
+        const CATEGORY_ICONS = [
+            'fa-utensils', 'fa-drumstick-bite', 'fa-mug-hot', 'fa-burger', 'fa-ice-cream', 'fa-basket-shopping', 'fa-cart-shopping', 'fa-bag-shopping',
+            'fa-gas-pump', 'fa-road', 'fa-car', 'fa-motorcycle', 'fa-bus', 'fa-train', 'fa-plane', 'fa-square-parking',
+            'fa-house', 'fa-bolt', 'fa-droplet', 'fa-wifi', 'fa-mobile-screen-button', 'fa-tv', 'fa-couch', 'fa-screwdriver-wrench',
+            'fa-shirt', 'fa-scissors', 'fa-heart-pulse', 'fa-pills', 'fa-dumbbell', 'fa-futbol', 'fa-gamepad', 'fa-film',
+            'fa-music', 'fa-book', 'fa-graduation-cap', 'fa-baby', 'fa-house-user', 'fa-paw', 'fa-gift', 'fa-hand-holding-heart',
+            'fa-mosque', 'fa-umbrella-beach', 'fa-shield-blank', 'fa-file-invoice-dollar', 'fa-credit-card', 'fa-landmark', 'fa-piggy-bank', 'fa-wallet',
+            'fa-money-bill-wave', 'fa-coins', 'fa-hand-holding-dollar', 'fa-briefcase', 'fa-store', 'fa-chart-line', 'fa-laptop', 'fa-print',
+            'fa-truck', 'fa-star', 'fa-ellipsis', 'fa-tag'
+        ].filter((v, i, a) => a.indexOf(v) === i);
+        // Ikon cadangan ikut nama, untuk kategori yang belum dipilih ikonnya
+        const CATEGORY_ICON_HINTS = [
+            [/simpan|tabung|saving/i, 'fa-piggy-bank'], [/kopi|minuman|cafe|kafe/i, 'fa-mug-hot'], [/makan|sarapan|lunch|dinner|food/i, 'fa-utensils'],
+            [/dapur|runcit|groceri|grocery|pasar/i, 'fa-basket-shopping'], [/minyak|petrol|diesel|fuel/i, 'fa-gas-pump'], [/parking|parkir/i, 'fa-square-parking'],
+            [/\btol\b|toll|touch/i, 'fa-road'], [/motor/i, 'fa-motorcycle'], [/kereta|servis|\bcar\b/i, 'fa-car'], [/\bbas\b|grab|teksi|transport|pengangkutan/i, 'fa-bus'],
+            [/cuti|travel|melancong|percutian/i, 'fa-umbrella-beach'], [/sewa|rumah|\brent\b/i, 'fa-house'], [/elektrik|letrik|\btnb\b/i, 'fa-bolt'], [/\bair\b/i, 'fa-droplet'],
+            [/internet|wifi|unifi/i, 'fa-wifi'], [/telefon|prepaid|topup|phone/i, 'fa-mobile-screen-button'], [/baju|pakaian|kasut/i, 'fa-shirt'], [/shopee|lazada|shopping|beli/i, 'fa-bag-shopping'],
+            [/ubat|klinik|hospital|sihat|perubatan/i, 'fa-heart-pulse'], [/insuran|takaful/i, 'fa-shield-blank'], [/sukan|gym/i, 'fa-dumbbell'], [/game/i, 'fa-gamepad'], [/hiburan|wayang|netflix/i, 'fa-film'],
+            [/sekolah|belajar|yuran|pendidikan/i, 'fa-graduation-cap'], [/anak|bayi|susu|pampers/i, 'fa-baby'], [/keluarga|mak|ayah|parents/i, 'fa-house-user'], [/kucing|haiwan|\bpet\b/i, 'fa-paw'],
+            [/sedekah|derma|zakat|infaq/i, 'fa-hand-holding-heart'], [/hadiah|gift/i, 'fa-gift'], [/kad kredit/i, 'fa-credit-card'], [/hutang|pinjaman|loan|bank/i, 'fa-landmark'], [/\bbil/i, 'fa-file-invoice-dollar'],
+            [/gaji|salary/i, 'fa-money-bill-wave'], [/bonus|elaun|komisen/i, 'fa-hand-holding-dollar'], [/niaga|bisnes|jual|business/i, 'fa-store'], [/labur|dividen|saham|asb/i, 'fa-chart-line'],
+            [/3d|print|filament/i, 'fa-print'], [/lain/i, 'fa-ellipsis']
+        ];
+        let categoryIconMap = JSON.parse(localStorage.getItem('poket_category_icons')) || { expense: {}, income: {} };
+        function saveCategoryIconMap() { localStorage.setItem('poket_category_icons', JSON.stringify(categoryIconMap)); }
+        function suggestCategoryIcon(name) {
+            const hit = CATEGORY_ICON_HINTS.find(([re]) => re.test(name || ''));
+            return hit ? hit[1] : 'fa-tag';
+        }
+        // type: 'expense' | 'income'. Nilai disimpan ditapis ikut senarai sebab ia dimasukkan ke dalam class HTML.
+        function getCategoryIcon(type, name) {
+            const map = categoryIconMap[type] || {};
+            const saved = Object.prototype.hasOwnProperty.call(map, name) ? map[name] : null;
+            return CATEGORY_ICONS.includes(saved) ? saved : suggestCategoryIcon(name);
+        }
+        function setCategoryIcon(type, name, icon, oldName) {
+            if (!categoryIconMap[type]) categoryIconMap[type] = {};
+            if (oldName) delete categoryIconMap[type][oldName];
+            if (icon) categoryIconMap[type][name] = icon;
+            saveCategoryIconMap();
+        }
+
         function openCategoryModal() {
             const modal = document.getElementById('category-modal');
             modal.classList.remove('hidden', 'slide-out-right-modal');
@@ -3007,7 +3085,10 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
         function categoryRowHTML(type, cat) {
             return `
                 <div class="bg-white dark:bg-slate-800 p-3 rounded-xl shadow-sleek flex items-center justify-between" data-type="${type}" data-cat="${escapeHtmlAttr(cat)}">
-                    <span class="text-sm font-semibold text-slate-700 dark:text-slate-200 truncate pr-2">${escapeHtml(cat)}</span>
+                    <div class="flex items-center gap-3 min-w-0 pr-2">
+                        <button type="button" class="cat-edit-btn w-10 h-10 flex-shrink-0 rounded-xl flex items-center justify-center bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400" aria-label="Tukar ikon ${escapeHtmlAttr(cat)}"><i class="fas ${getCategoryIcon(type, cat)}"></i></button>
+                        <span class="text-sm font-semibold text-slate-700 dark:text-slate-200 truncate">${escapeHtml(cat)}</span>
+                    </div>
                     <div class="flex items-center gap-2 flex-shrink-0">
                         <button class="cat-edit-btn text-slate-300 dark:text-slate-500 hover:text-indigo-500 dark:hover:text-indigo-400 bg-slate-50 dark:bg-slate-700/50 rounded-full w-7 h-7 flex items-center justify-center transition-colors"><i class="fas fa-pen text-[10px]"></i></button>
                         <button class="cat-delete-btn text-slate-300 dark:text-slate-500 hover:text-rose-500 dark:hover:text-rose-400 bg-slate-50 dark:bg-slate-700/50 rounded-full w-7 h-7 flex items-center justify-center transition-colors"><i class="fas fa-trash-alt text-[10px]"></i></button>
@@ -3040,7 +3121,33 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
         let categoryFormType = 'expense';
         let categoryFormOriginalName = null; // null = tambah baru; ada nilai = sedang edit kategori sedia ada
 
+        let categoryFormIcon = 'fa-tag';
+        let categoryFormIconPicked = false; // true = pengguna pilih sendiri; jangan tukar ikut nama lagi
+
+        function renderCategoryIconGrid() {
+            document.getElementById('category-form-icon').className = 'fas ' + categoryFormIcon;
+            document.getElementById('category-icon-grid').innerHTML = CATEGORY_ICONS.map(ic => {
+                const on = ic === categoryFormIcon;
+                return `<button type="button" onclick="pickCategoryIcon('${ic}')" aria-label="${ic.slice(3).replace(/-/g, ' ')}" aria-pressed="${on}" class="h-11 rounded-xl flex items-center justify-center transition-colors ${on ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}"><i class="fas ${ic}"></i></button>`;
+            }).join('');
+        }
+        function pickCategoryIcon(icon) {
+            categoryFormIcon = icon;
+            categoryFormIconPicked = true;
+            const grid = document.getElementById('category-icon-grid'), top = grid.scrollTop;
+            renderCategoryIconGrid();
+            grid.scrollTop = top;
+        }
+        function onCategoryNameInput() {
+            if (categoryFormIconPicked) return;
+            categoryFormIcon = suggestCategoryIcon(document.getElementById('category-form-input').value);
+            renderCategoryIconGrid();
+        }
+
         function openCategoryFormModal(type, existingCat) {
+            categoryFormIcon = existingCat ? getCategoryIcon(type, existingCat) : 'fa-tag';
+            categoryFormIconPicked = !!existingCat;
+            renderCategoryIconGrid();
             categoryFormType = type;
             categoryFormOriginalName = existingCat || null;
 
@@ -3052,7 +3159,8 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
             modal.classList.add('flex');
             void modal.offsetWidth;
             modal.classList.remove('opacity-0');
-            setTimeout(() => document.getElementById('category-form-input').focus(), 300);
+            // Semasa edit jangan buka papan kekunci terus, supaya grid ikon tidak terlindung
+            if (!existingCat) setTimeout(() => document.getElementById('category-form-input').focus(), 300);
         }
 
         function closeCategoryFormModal() {
@@ -3093,6 +3201,7 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
                 list.push(newName);
             }
 
+            setCategoryIcon(categoryFormType, newName, categoryFormIcon, categoryFormOriginalName);
             saveCategoryLists();
             closeCategoryFormModal();
             renderCategoryLists();
@@ -3123,6 +3232,7 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
             const idx = list.indexOf(cat);
             if (idx !== -1) list.splice(idx, 1);
 
+            setCategoryIcon(type, cat, null, cat);
             saveCategoryLists();
             renderCategoryLists();
             refreshData();
@@ -3360,7 +3470,7 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
                 <li class="flex items-center justify-between bg-white dark:bg-slate-800 rounded-xl px-3 py-2.5 shadow-sleek gap-2">
                     <div class="min-w-0 flex-1">
                         <p class="text-[11px] font-semibold text-slate-700 dark:text-slate-200 truncate">${escapeHtml(t.text)}</p>
-                        <p class="text-[9px] text-slate-400">${escapeHtml(t.category)} • ${t.date}</p>
+                        <p class="text-[9px] text-slate-400"><i class="fas ${getCategoryIcon('expense', t.category)} mr-1"></i>${escapeHtml(t.category)} • ${t.date}</p>
                     </div>
                     <span class="text-[11px] font-bold text-amber-500 flex-shrink-0">RM ${t.amount.toFixed(2)}</span>
                     <div class="flex items-center gap-1.5 flex-shrink-0">
@@ -3781,7 +3891,8 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
                     return `
                         <div class="bg-white dark:bg-slate-800 rounded-xl p-3 shadow-sleek">
                             <div class="flex justify-between items-baseline mb-1.5">
-                                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 truncate flex items-center gap-1">
+                                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 truncate flex items-center gap-1.5">
+                                    <i class="fas ${getCategoryIcon('expense', cat)} w-4 text-center" style="color:${color}"></i>
                                     ${escapeHtml(cat)}
                                     ${isOver ? '<i class="fas fa-triangle-exclamation text-rose-500 text-[9px]"></i>' : ''}
                                 </span>
@@ -5127,6 +5238,7 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
         }
 
         const featureCatalog = [
+            { id: 'ai-chat', name: 'Pembantu AI', desc: 'Masuk rekod, statistik dan analisis melalui chat (Gemini / DeepSeek)', icon: 'fa-robot', iconWrap: 'bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400' },
             { id: 'import-bank', name: 'Import Penyata Bank', desc: 'Muat naik CSV Maybank / TnG terus jadi rekod', icon: 'fa-file-import', iconWrap: 'bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400' },
             { id: 'savings-goal', name: 'Sasaran Simpanan', desc: 'Tetapkan matlamat & jejak kemajuan simpanan', icon: 'fa-piggy-bank', iconWrap: 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400' },
             { id: 'bill-reminder', name: 'Peringatan Bil Wajib', desc: 'Tandakan bil semasa Tambah Rekod — jumlah ikut bulan, masuk statistik & boleh jadi komitmen', icon: 'fa-bell', iconWrap: 'bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400' },
@@ -5144,6 +5256,7 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
         // Ciri yang SUDAH berfungsi sepenuhnya (bukan placeholder "coming soon") —
         // tekan ikon terus buka fungsi sebenar, bukan toggle on/off
         const liveFeatureActions = {
+            'ai-chat': { fn: 'openAiChat()', badgeIcon: 'fa-bolt' },
             '3d-costing': { fn: 'openCostingModal()', badgeIcon: 'fa-bolt' },
             'custom-category': { fn: 'openCategoryModal()', badgeIcon: 'fa-bolt' }
         };
@@ -5354,7 +5467,8 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
             setInputType(tx.fromSavings ? 'savings' : tx.type);
             document.getElementById('input-date').value = tx.date;
 
-            setTimeout(() => { document.getElementById('input-category').value = tx.category; }, 50);
+            document.getElementById('input-category').value = tx.category;
+            syncCategoryPicker();
 
             document.getElementById('input-text').value = tx.text;
             document.getElementById('input-is-bill').checked = !!tx.isBill;
@@ -5512,6 +5626,37 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
             setInputType('savings');
             document.getElementById('input-savings-account').value = String(id);
         }
+        // Papar kategori terpilih (ikon + nama) dan grid pilihan, ikut nilai #input-category
+        function syncCategoryPicker() {
+            const type = document.getElementById('input-type').value;
+            const sel = document.getElementById('input-category');
+            const isSavings = type === 'savings'; // pindahan simpanan sentiasa direkod sebagai "Simpanan"
+            const name = isSavings ? 'Simpanan' : sel.value;
+            document.getElementById('category-picker-btn').disabled = isSavings;
+            document.getElementById('category-picker-chevron').classList.toggle('hidden', isSavings);
+            document.getElementById('category-picker-name').textContent = name || '- Pilih -';
+            document.getElementById('category-picker-icon').className = `fas ${name ? getCategoryIcon(type, name) : 'fa-tag'} w-5 text-center text-indigo-500`;
+            const grid = document.getElementById('category-picker');
+            grid.innerHTML = isSavings ? '' : [...sel.options].map((o, i) => {
+                const on = o.value === sel.value;
+                return `<button type="button" data-index="${i}" aria-pressed="${on}" class="cat-pick min-w-0 flex flex-col items-center gap-1 py-2 px-1 rounded-xl transition-colors ${on ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300'}"><i class="fas ${getCategoryIcon(type, o.value)}"></i><span class="w-full truncate text-center text-[10px] font-semibold">${escapeHtml(o.value)}</span></button>`;
+            }).join('');
+        }
+        function toggleCategoryPicker(force) {
+            const grid = document.getElementById('category-picker');
+            const open = force === undefined ? grid.classList.contains('hidden') : force;
+            grid.classList.toggle('hidden', !open);
+            document.getElementById('category-picker-btn').setAttribute('aria-expanded', String(open));
+            document.getElementById('category-picker-chevron').classList.toggle('rotate-180', open);
+        }
+        document.getElementById('category-picker').addEventListener('click', e => {
+            const btn = e.target.closest('.cat-pick');
+            if (!btn) return;
+            document.getElementById('input-category').selectedIndex = Number(btn.dataset.index);
+            syncCategoryPicker();
+            toggleCategoryPicker(false);
+        });
+
         function setInputType(type) {
             document.getElementById('input-type').value = type;
             document.getElementById('btn-expense').className = "flex-1 py-3 text-sm font-medium text-slate-400 z-10 transition-colors";
@@ -5534,6 +5679,8 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
                 onSavingsDirectionChange();
             }
             populateDescriptionSuggestions(type === 'savings' ? 'expense' : type);
+            syncCategoryPicker();
+            toggleCategoryPicker(false);
         }
         document.getElementById('btn-expense').addEventListener('click', () => setInputType('expense'));
         document.getElementById('btn-income').addEventListener('click', () => setInputType('income'));
@@ -5673,7 +5820,7 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
                 ? '<p class="text-center text-[10px] text-indigo-200 py-2">Belum ada data bulan lepas untuk bajet kategori.</p>'
                 : rows.map(([cat, avg]) => {
                     const left = avg - (spent[cat] || 0);
-                    return `<div class="flex justify-between bg-white/10 rounded-lg px-3 py-1.5"><span class="truncate">${escapeHtml(cat)}</span><span class="font-bold ${left < 0 ? 'text-rose-300' : ''}">RM ${fmt(left)}</span></div>`;
+                    return `<div class="flex justify-between bg-white/10 rounded-lg px-3 py-1.5"><span class="truncate"><i class="fas ${getCategoryIcon('expense', cat)} w-4 mr-1.5 text-center text-indigo-200"></i>${escapeHtml(cat)}</span><span class="font-bold ${left < 0 ? 'text-rose-300' : ''}">RM ${fmt(left)}</span></div>`;
                 }).join('');
         }
 
@@ -5800,7 +5947,7 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
             const salarySavingsEl = document.getElementById('salary-savings-amount');
             const salarySavingsAmt = salarySavingsEl ? parseFloat(salarySavingsEl.innerText) || 0 : 0;
             if (salarySavingsAmt > 0 && !dismissed.has('savings-gaji')) {
-                items.push({ key: 'savings-gaji', icon: 'fa-sack-dollar', text: `Simpanan Dari Gaji — RM ${salarySavingsAmt.toFixed(2)}` });
+                items.push({ key: 'savings-gaji', icon: 'fa-hand-holding-dollar', text: `Simpanan Dari Gaji — RM ${salarySavingsAmt.toFixed(2)}` });
             }
 
             if (items.length === 0) { box.classList.add('hidden'); return; }
@@ -6065,11 +6212,11 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
 
         function createTxHTML(t) {
             const isExp = t.type === 'expense';
-            const icon = isExp ? 'fa-arrow-up text-rose-500 bg-rose-100 dark:bg-rose-500/20' : 'fa-arrow-down text-emerald-500 bg-emerald-100 dark:bg-emerald-500/20';
+            const tint = isExp ? 'text-rose-500 bg-rose-100 dark:bg-rose-500/20' : 'text-emerald-500 bg-emerald-100 dark:bg-emerald-500/20';
             return `
                 <li class="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sleek border border-transparent flex items-center justify-between">
                     <div class="flex items-center space-x-3 w-[60%]">
-                        <div class="w-11 h-11 flex-shrink-0 rounded-2xl flex items-center justify-center ${icon}"><i class="fas ${icon.split(' ')[0]}"></i></div>
+                        <div class="w-11 h-11 flex-shrink-0 rounded-2xl flex items-center justify-center ${tint}"><i class="fas ${getCategoryIcon(t.type === 'income' ? 'income' : 'expense', t.category)}"></i></div>
                         <div class="overflow-hidden">
                             <p class="font-bold text-slate-700 dark:text-slate-200 text-sm capitalize truncate">${escapeHtml(t.text)}</p>
                             <div class="flex items-center text-[9px] text-slate-400 font-medium mt-1">
@@ -6693,7 +6840,7 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
                 const isActive = selectedStatCategory[type] === cat;
                 return `
                     <button type="button" class="stat-cat-row w-full flex items-center gap-3 text-left rounded-xl transition-colors ${isActive ? 'bg-slate-50 dark:bg-slate-700/40 -mx-2 px-2 py-1' : ''}" data-type="${type}" data-cat="${escapeHtmlAttr(cat)}">
-                        <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${color}"></span>
+                        <span class="w-8 h-8 rounded-xl flex-shrink-0 flex items-center justify-center text-xs" style="background:${color}22; color:${color}"><i class="fas ${getCategoryIcon(type, cat)}"></i></span>
                         <div class="flex-1 min-w-0">
                             <div class="flex justify-between items-baseline mb-1">
                                 <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 truncate">${escapeHtml(cat)}</span>
@@ -7007,13 +7154,22 @@ if (!crypto.randomUUID) crypto.randomUUID = () => Date.now().toString(36) + Math
 <link rel="stylesheet" href="css/savings-play.css?v=savings-play-1">
 <script src="js/savings-goals.js?v=savings-play-1"></script>
 <script src="js/savings-play.js?v=savings-play-1"></script>
+<link rel="stylesheet" href="css/ai-chat.css?v=ai-3">
+<script src="js/ai-engine.js?v=ai-1"></script>
+<script src="js/ai-chat.js?v=ai-1"></script>
 <script>if (document.getElementById('tab-savings').classList.contains('active')) renderSavingsPlay();</script>
 <!-- MAKLUMAT VERSI: naikkan "version" & tambah entri di atas "changes" setiap kali keluarkan versi baharu.
      Build APK membaca blok ini untuk nombor versi dan nota release. -->
 <script id="app-release-info" type="application/json">
 {
-  "version": "1.1.1",
+  "version": "1.2.0",
   "changes": [
+    { "version": "1.2.0", "date": "2026-12-29", "notes": [
+      "Pembantu AI: masukkan rekod, tanya statistik dan dapatkan analisis melalui chat",
+      "Guna API key Gemini atau DeepSeek anda sendiri; rekod hanya disimpan selepas anda sahkan",
+      "Ikon untuk setiap kategori, dan anda boleh pilih ikon sendiri",
+      "Pilihan kategori dalam Tambah Rekod kini dalam bentuk grid ikon"
+    ] },
     { "version": "1.1.1", "date": "2026-12-29", "notes": [
       "Backup kini lengkap: akaun simpanan, hutang, kategori dan semua tetapan turut disimpan",
       "Restore menyemak fail dahulu supaya backup rosak tidak menjejaskan data anda"
