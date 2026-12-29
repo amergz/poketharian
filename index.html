@@ -1185,6 +1185,33 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
                     </div>
                 </div>
 
+                <!-- Tentang Aplikasi: versi, kemas kini & muat turun APK -->
+                <section id="about-card" aria-label="Tentang Aplikasi" class="bg-white dark:bg-slate-800 rounded-3xl shadow-sleek p-2 mt-6">
+                    <div class="p-4">
+                        <h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 block mb-3 uppercase tracking-wider"><i class="fas fa-circle-info mr-1"></i>Tentang Aplikasi</h3>
+                        <div class="flex items-center gap-3">
+                            <img src="icon-192.png" alt="" class="w-12 h-12 rounded-2xl flex-shrink-0">
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold text-slate-700 dark:text-slate-200">Poket Harian</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">Versi <span id="about-version" class="font-bold">-</span> <span id="about-platform"></span></p>
+                            </div>
+                        </div>
+                        <p id="about-status" role="status" aria-live="polite" class="text-[11px] text-slate-500 dark:text-slate-400 mt-3"></p>
+                        <div id="about-new" class="hidden mt-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 p-3">
+                            <p id="about-new-title" class="text-xs font-bold text-emerald-700 dark:text-emerald-300"></p>
+                            <p id="about-new-notes" class="text-[11px] text-slate-600 dark:text-slate-300 mt-1 whitespace-pre-line"></p>
+                        </div>
+                        <div class="flex space-x-3 mt-3">
+                            <button type="button" id="about-check-btn" onclick="checkAppUpdate(true)" class="flex-1 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 py-3 rounded-xl font-bold text-xs"><i class="fas fa-rotate mr-1"></i> Semak Kemas Kini</button>
+                            <a id="about-download" href="https://github.com/amergz/PoketHarianV2apk/releases/latest/download/PoketHarian.apk" target="_blank" rel="noopener" class="flex-1 text-center bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 py-3 rounded-xl font-bold text-xs"><i class="fab fa-android mr-1"></i> <span id="about-download-label">Muat Turun APK</span></a>
+                        </div>
+                        <details class="mt-4">
+                            <summary class="text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer py-1">Apa yang baharu</summary>
+                            <div id="about-changelog" class="mt-2 space-y-3"></div>
+                        </details>
+                    </div>
+                </section>
+
             </div>
         </div>
 
@@ -2355,6 +2382,9 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
             const tarikh = `${pad(now.getDate())}-${pad(now.getMonth() + 1)}-${now.getFullYear()}`;
             const masa = `${pad(now.getHours())}.${pad(now.getMinutes())}.${pad(now.getSeconds())}`;
             const fileName = `Poket Harian - ${tarikh} ${masa}.json`;
+
+            // APK (Capacitor): simpan fail guna Filesystem native + Share, sebab <a download> tak berfungsi dalam WebView
+            if (window.PoketNative && window.PoketNative.isNative) { window.PoketNative.saveBackup(fileName, dataStr); return; }
 
             const linkElement = document.createElement('a');
             linkElement.setAttribute('href', dataUri);
@@ -6765,7 +6795,7 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
         // ==========================================================
         // PWA: daftar service worker + tangani butang "Pasang App"
         // ==========================================================
-        if ('serviceWorker' in navigator) {
+        if ('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
             window.addEventListener('load', () => {
                 // Guna laluan relatif supaya berfungsi tak kira di mana app di-host
                 navigator.serviceWorker.register('service-worker.js').catch(() => {
@@ -6923,5 +6953,96 @@ if (!crypto.randomUUID) crypto.randomUUID = () => Date.now().toString(36) + Math
 <script src="js/savings-goals.js?v=savings-play-1"></script>
 <script src="js/savings-play.js?v=savings-play-1"></script>
 <script>if (document.getElementById('tab-savings').classList.contains('active')) renderSavingsPlay();</script>
+<!-- MAKLUMAT VERSI: naikkan "version" & tambah entri di atas "changes" setiap kali keluarkan versi baharu.
+     Build APK membaca blok ini untuk nombor versi dan nota release. -->
+<script id="app-release-info" type="application/json">
+{
+  "version": "1.1.0",
+  "changes": [
+    { "version": "1.1.0", "date": "2026-12-29", "notes": [
+      "Pindahkan wang dari akaun simpanan ke akaun utama",
+      "Graf hutang: kedudukan terkini, baki bulan dan tarikh tamat",
+      "Matlamat, cabaran dan lencana simpanan",
+      "Kad baki boleh dileret dan tema Ceria Pop",
+      "Tentang Aplikasi: nombor versi, semak kemas kini dan muat turun APK"
+    ] },
+    { "version": "1.0.2", "date": "2026-10-05", "notes": ["Keluaran APK Android pertama"] }
+  ]
+}
+</script>
+<script id="poket-about">
+(() => {
+    const RELEASE_API = 'https://api.github.com/repos/amergz/PoketHarianV2apk/releases/latest';
+    const $ = id => document.getElementById(id);
+    const info = JSON.parse($('app-release-info').textContent);
+    const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+    const fmtDate = s => new Date(s).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' });
+
+    // Banding nombor demi nombor supaya 1.10.0 > 1.9.0
+    function isNewer(a, b) {
+        const x = a.split('.').map(Number), y = b.split('.').map(Number);
+        for (let i = 0; i < Math.max(x.length, y.length); i++) {
+            if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+        }
+        return false;
+    }
+
+    $('about-version').textContent = info.version;
+    $('about-platform').textContent = isNative ? '(APK Android)' : '(Web)';
+    $('about-status').textContent = isNative ? 'Tekan Semak Kemas Kini untuk cari versi baharu.' : 'Versi web dikemas kini sendiri apabila dibuka dalam talian.';
+    $('about-changelog').innerHTML = info.changes.map(c => `
+        <div>
+            <p class="text-[11px] font-bold text-slate-700 dark:text-slate-200">v${escapeHtml(c.version)} <span class="font-medium text-slate-400">${fmtDate(c.date)}</span></p>
+            <ul class="list-disc pl-4 mt-1 text-[11px] text-slate-500 dark:text-slate-400 space-y-0.5">${c.notes.map(n => `<li>${escapeHtml(n)}</li>`).join('')}</ul>
+        </div>`).join('');
+
+    // Titik merah pada tab Profil bila ada APK baharu
+    function setBadge(on) {
+        const nav = $('nav-menu');
+        if (!nav) return;
+        let dot = $('update-dot');
+        if (on && !dot) {
+            dot = document.createElement('span');
+            dot.id = 'update-dot';
+            dot.className = 'absolute top-1 right-2 w-2 h-2 rounded-full bg-rose-500';
+            dot.setAttribute('role', 'img');
+            dot.setAttribute('aria-label', 'Kemas kini tersedia');
+            nav.classList.add('relative');
+            nav.appendChild(dot);
+        } else if (!on && dot) dot.remove();
+    }
+
+    function showRelease(rel) {
+        const latest = String(rel.tag_name || '').replace(/^v/, '');
+        if (!/^\d+(\.\d+)*$/.test(latest)) throw new Error('versi tidak sah');
+        const update = isNative && isNewer(latest, info.version);
+        $('about-new').classList.toggle('hidden', !update);
+        if (update) {
+            $('about-new-title').textContent = `Versi ${latest} tersedia (${fmtDate(rel.published_at)})`;
+            $('about-new-notes').textContent = rel.body || '';
+        }
+        $('about-download-label').textContent = `${update ? 'Kemas Kini ke' : 'Muat Turun APK'} v${latest}`;
+        $('about-status').textContent = update
+            ? 'Muat turun APK, kemudian buka fail itu untuk pasang. Data anda kekal.'
+            : isNative ? 'Anda menggunakan versi terkini.' : `APK Android terkini: v${latest} (${fmtDate(rel.published_at)}).`;
+        setBadge(update);
+    }
+
+    window.checkAppUpdate = async function (manual) {
+        const btn = $('about-check-btn');
+        btn.disabled = true;
+        if (manual) $('about-status').textContent = 'Sedang menyemak...';
+        try {
+            const res = await fetch(RELEASE_API, { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            showRelease(await res.json());
+        } catch (e) {
+            // Semakan automatik senyap bila luar talian
+            if (manual) $('about-status').textContent = 'Tidak dapat menyemak sekarang. Pastikan ada internet dan cuba lagi.';
+        } finally { btn.disabled = false; }
+    };
+    if (isNative) setTimeout(() => window.checkAppUpdate(false), 2500);
+})();
+</script>
 </body>
 </html>

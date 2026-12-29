@@ -43,6 +43,8 @@ self.addEventListener('activate', (event) => {
 // ------------------------------------------------------------------
 self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
+    // Semakan versi APK mesti sentiasa terkini, jangan simpan dalam cache
+    if (new URL(event.request.url).hostname === 'api.github.com') return;
 
     const isHtmlRequest = event.request.mode === 'navigate' ||
         (event.request.headers.get('accept') || '').includes('text/html');
