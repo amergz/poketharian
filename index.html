@@ -85,6 +85,10 @@
             0% { transform: translateY(100%); }
             100% { transform: translateY(0); }
         }
+        #add-modal { align-items:center; padding:calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom)); }
+        #add-modal:not(.hidden) { display:flex; }
+        .add-modal-panel { width:100%; max-width:26rem; max-height:100%; display:flex; flex-direction:column; }
+        #form-add { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
         .slide-up-modal { animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
         /* Animasi masuk dari kanan untuk modal skrin PENUH (contoh: Kalkulator 3D Costing) */
@@ -1219,17 +1223,17 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
         <!-- ========================================== -->
         <!-- BOTTOM SHEET MODAL (Borang Tambah/Edit)    -->
         <!-- ========================================== -->
-        <div id="add-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex-col justify-end transition-opacity duration-300 opacity-0">
-            <div class="bg-white dark:bg-slate-800 w-full max-w-md rounded-t-[2rem] p-6 slide-up-modal shadow-[0_-10px_40px_rgba(0,0,0,0.1)]">
+        <div id="add-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex-col justify-center transition-opacity duration-300 opacity-0">
+            <div class="add-modal-panel bg-white dark:bg-slate-800 rounded-[2rem] p-5 slide-up-modal shadow-2xl">
                 
-                <div class="flex justify-between items-center mb-6">
+                <div class="flex justify-between items-center mb-3">
                     <h3 id="modal-title" class="text-lg font-bold text-slate-800 dark:text-white">Tambah Rekod</h3>
-                    <button onclick="closeAddModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center hover:bg-slate-200 transition">
+                    <button type="button" aria-label="Tutup" onclick="closeAddModal()" class="w-12 h-12 flex-shrink-0 text-lg rounded-full bg-slate-100 dark:bg-slate-700 text-slate-500 flex items-center justify-center hover:bg-slate-200 transition">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
 
-                <form id="form-add" class="space-y-4">
+                <form id="form-add" class="space-y-3">
                     <div class="flex bg-slate-100 dark:bg-slate-900 p-1 rounded-2xl relative">
                         <div id="toggle-bg" class="absolute w-1/3 h-full bg-white dark:bg-slate-700 rounded-xl shadow-sm transition-transform duration-300 left-0 top-0"></div>
                         <button type="button" id="btn-expense" class="flex-1 py-3 text-sm font-bold text-rose-500 dark:text-rose-400 z-10 transition-colors">Belanja</button>
@@ -1276,8 +1280,8 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
 
                     <div class="bg-slate-50 dark:bg-slate-900 rounded-xl p-2 border border-slate-100 dark:border-slate-800">
                         <label class="text-[10px] uppercase font-bold text-slate-400 px-2 block">Keterangan</label>
-                        <input type="text" id="input-text" list="tx-description-suggestions" placeholder="Cth: Nasi Ayam..." required autocomplete="off" class="w-full px-2 py-1 bg-transparent text-slate-700 dark:text-white outline-none font-medium">
-                        <datalist id="tx-description-suggestions"></datalist>
+                        <input type="text" id="input-text" oninput="renderDescriptionSuggestions()" placeholder="Cth: Nasi Ayam..." required autocomplete="off" class="w-full px-2 py-1 bg-transparent text-slate-700 dark:text-white outline-none font-medium">
+                        <div id="tx-description-suggestions" class="hidden flex gap-2 overflow-x-auto px-2 pt-1 pb-1" style="scrollbar-width:none" aria-label="Cadangan keterangan"></div>
                     </div>
                     
                     <div class="bg-slate-50 dark:bg-slate-900 rounded-xl p-2 border border-slate-100 dark:border-slate-800 relative cursor-pointer" onclick="toggleCalculator()">
@@ -1317,10 +1321,10 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
                         <p class="text-[9px] text-slate-400 px-2 pb-1">Jumlah rekod ini akan direkodkan terus sebagai pembayaran (principal paid) untuk hutang yang dipilih, dan baki akan dikemaskini automatik di Pelan Pembayaran Hutang.</p>
                     </div>
 
-                    <button type="submit" id="btn-submit-tx" class="w-full bg-slate-800 dark:bg-indigo-600 text-white font-bold py-4 rounded-2xl shadow-sleek hover:bg-slate-900 transition-all mt-4 text-sm tracking-wide">
-                        SIMPAN REKOD
-                    </button>
                 </form>
+                <button type="submit" form="form-add" id="btn-submit-tx" class="w-full flex-shrink-0 bg-slate-800 dark:bg-indigo-600 text-white font-bold py-4 rounded-2xl shadow-sleek hover:bg-slate-900 transition-all mt-3 text-sm tracking-wide">
+                    SIMPAN REKOD
+                </button>
             </div>
         </div>
 
@@ -1751,6 +1755,7 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
                         </div>
 
                         <div id="commitment-debt-picker" class="hidden mb-2">
+                            <p class="text-[10px] text-slate-500 dark:text-slate-400 mb-2">Item dari hutang &amp; bil dikosongkan automatik setiap awal bulan.</p>
                             <ul id="commitment-debt-list" class="space-y-1.5"></ul>
                         </div>
 
@@ -3276,6 +3281,35 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
         let salaryCommitments = JSON.parse(localStorage.getItem('poket_salary_commitments')) || [];
         function saveSalaryCommitments() { localStorage.setItem('poket_salary_commitments', JSON.stringify(salaryCommitments)); }
 
+        // Komitmen dari Pelan Hutang & Bil Bulanan hanya untuk bulan ia ditambah: dikosongkan sendiri bila masuk
+        // bulan baharu. Hanya senarai komitmen terlibat; transaksi, hutang, bil dan komitmen manual tidak disentuh.
+        const commitmentMonth = () => getLocalYYYYMMDD().slice(0, 7);
+        function rolloverCommitments() {
+            const now = commitmentMonth();
+            let changed = false;
+            const kept = salaryCommitments.filter(c => {
+                if (!c.debtId && !c.billId) return true;
+                if (!c.month) { c.month = now; changed = true; return true; } // item lama: kekal sehingga bulan depan
+                if (c.month >= now) return true;
+                changed = true;
+                return false;
+            });
+            if (!changed) return;
+            salaryCommitments = kept;
+            saveSalaryCommitments();
+        }
+        rolloverCommitments();
+        // App yang dibiarkan terbuka melepasi hujung bulan
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) return;
+            const before = salaryCommitments.length;
+            rolloverCommitments();
+            if (salaryCommitments.length === before) return;
+            renderSalarySavings();
+            renderCommitmentDebtPicker();
+            refreshData();
+        });
+
         function addCommitment() {
             const nameEl = document.getElementById('commitment-name');
             const amtEl = document.getElementById('commitment-amount');
@@ -3368,7 +3402,7 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
             // Amaun komitmen ikut jumlah SEBENAR dibayar bulan ini (termasuk bayaran tambahan),
             // bukan nilai min payment yang ditetapkan pada hutang.
             const now = new Date();
-            salaryCommitments.push({ id: Date.now(), name: debt.name, amount: getDebtPaidThisMonth(debt, now.getFullYear(), now.getMonth()), debtId: debt.id });
+            salaryCommitments.push({ id: Date.now(), name: debt.name, amount: getDebtPaidThisMonth(debt, now.getFullYear(), now.getMonth()), debtId: debt.id, month: commitmentMonth() });
             saveSalaryCommitments();
             renderCommitmentDebtPicker();
             renderSalarySavings();
@@ -3379,7 +3413,7 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
             if (!bill) return;
             if (salaryCommitments.some(c => c.billId === billId)) return;
 
-            salaryCommitments.push({ id: Date.now(), name: bill.text, amount: bill.amount, billId: bill.id });
+            salaryCommitments.push({ id: Date.now(), name: bill.text, amount: bill.amount, billId: bill.id, month: commitmentMonth() });
             saveSalaryCommitments();
             renderCommitmentDebtPicker();
             renderSalarySavings();
@@ -3516,7 +3550,7 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
             }
             return parseFloat(c.amount) || 0;
         }
-        function getTotalCommitments() { return salaryCommitments.reduce((s, c) => s + resolveCommitmentAmount(c), 0); }
+        function getTotalCommitments() { rolloverCommitments(); return salaryCommitments.reduce((s, c) => s + resolveCommitmentAmount(c), 0); }
 
         function setSalarySavingsPct(pct) {
             document.getElementById('salary-savings-pct').value = pct;
@@ -3527,6 +3561,7 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
             const incomeEl = document.getElementById('salary-savings-income');
             const pctEl = document.getElementById('salary-savings-pct');
             if (!incomeEl || !pctEl) return;
+            rolloverCommitments();
 
             localStorage.setItem('poket_salary_savings_income', incomeEl.value);
             localStorage.setItem('poket_salary_savings_pct', pctEl.value);
@@ -5434,7 +5469,18 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
         // (Nota: kad Prestasi Mingguan kini sentiasa tunjuk sparkline mini secara lalai;
         // butang "Kembang"/"Kecilkan" pada kad itu sendiri yang kawal butiran penuh — lihat toggleWeeklyChartExpand())
         const modal = document.getElementById('add-modal');
-        function openAddModal() { modal.classList.remove('hidden'); void modal.offsetWidth; modal.classList.remove('opacity-0'); }
+        function fitAddModal() {
+            const v = window.visualViewport;
+            if (!v) return;
+            const keyboard = window.innerHeight - v.height > 120;
+            modal.style.height = keyboard ? v.height + 'px' : '';
+            modal.style.top = keyboard ? v.offsetTop + 'px' : '';
+            modal.style.bottom = keyboard ? 'auto' : '';
+            const el = document.activeElement;
+            if (keyboard && el && el.closest('#form-add')) el.scrollIntoView({ block: 'center' });
+        }
+        if (window.visualViewport) visualViewport.addEventListener('resize', fitAddModal);
+        function openAddModal() { document.getElementById('form-add').scrollTop = 0; modal.classList.remove('hidden'); void modal.offsetWidth; modal.classList.remove('opacity-0'); }
         function closeAddModal() {
             modal.classList.add('opacity-0');
             setTimeout(() => { modal.classList.add('hidden'); const cb = document.getElementById('calculator-backdrop'); cb.classList.add('hidden'); cb.classList.remove('flex'); }, 300);
@@ -5688,10 +5734,8 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
 
         // Auto-fill Keterangan: cadangkan keterangan yang PERNAH ditaip sebelum ini (ikut jenis Belanja/Pendapatan
         // semasa), supaya pengguna tak perlu keyin semula untuk rekod yang serupa (cth: "Nasi Ayam" berulang kali)
+        let descriptionSuggestions = [];
         function populateDescriptionSuggestions(type) {
-            const datalist = document.getElementById('tx-description-suggestions');
-            if (!datalist) return;
-
             const seen = new Set();
             const suggestions = [];
             [...transactions].sort((a, b) => b.id - a.id).forEach(t => {
@@ -5702,7 +5746,28 @@ html.dark[data-palette="default"] #floating-add-btn { box-shadow:0 10px 26px rgb
                 suggestions.push(t.text.trim());
             });
 
-            datalist.innerHTML = suggestions.slice(0, 30).map(s => `<option value="${escapeHtmlAttr(s)}"></option>`).join('');
+            descriptionSuggestions = suggestions;
+            hideDescriptionSuggestions();
+        }
+        function hideDescriptionSuggestions() {
+            document.getElementById('tx-description-suggestions').classList.add('hidden');
+        }
+        // Hanya muncul selepas 2 huruf ditaip, paling banyak 3, dalam satu baris di bawah medan
+        function renderDescriptionSuggestions() {
+            const input = document.getElementById('input-text'), box = document.getElementById('tx-description-suggestions');
+            const q = input.value.trim().toLowerCase();
+            const hits = q.length < 2 ? [] : descriptionSuggestions.filter(s => s.toLowerCase().includes(q) && s.toLowerCase() !== q)
+                .sort((a, b) => b.toLowerCase().startsWith(q) - a.toLowerCase().startsWith(q)).slice(0, 3);
+            box.replaceChildren(...hits.map(s => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'flex-shrink-0 max-w-[60%] truncate px-3 py-2 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-xs font-semibold';
+                b.textContent = s;
+                b.addEventListener('pointerdown', e => e.preventDefault()); // kekalkan papan kekunci
+                b.addEventListener('click', () => { input.value = s; hideDescriptionSuggestions(); });
+                return b;
+            }));
+            box.classList.toggle('hidden', !hits.length);
         }
 
         let calcExpr = "0";
